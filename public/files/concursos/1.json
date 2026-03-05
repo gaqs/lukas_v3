@@ -1,0 +1,70 @@
+{
+  "id": "1",
+  "nombre": "Emprendimiento",
+  "total_archivos": "3",
+  "formulario": {
+    "0": {
+      "titulo": "Datos Proyecto",
+      "datos": {
+        "0": {
+          "pregunta": "Nombre del Proyecto",
+          "ejemplo": "Compra de maquinaria para mejorar producción y ventas.",
+          "status": "obligatorio"
+        }
+      }
+    },
+    "1": {
+      "titulo": "Información relevante al Proyecto",
+      "cuestionario": {
+        "0": {
+          "pregunta": "<b>PRODUCTOS/SERVICIOS:</b> Describa detalladamente los productos/servicios que comercializa. Identifique y describa a sus competidores y destaque las características de sus productos/servicios que los hacen diferentes o innovadores. Presente los precios a los que comercializa.",
+          "ejemplo": "<b>Considere las siguientes preguntas orientadoras</b>: ¿Cuáles son los productos/servicios?, ¿Qué características tienen?, ¿Quiénes son sus competidores? ¿Qué productos/servicios ofrecen los competidores? ¿Qué características tienen los productos/servicios de sus competidores? ¿Cómo sus productos/servicios se diferencias o son innovadores en relación a los competidores? ¿A qué precio vende? ¿Cuenta con precios diferenciados por cliente? ¿Aplica algún tipo de descuento?. ",
+          "status": "obligatorio"
+        },
+        "1": {
+          "pregunta": "<b>CLIENTES:</b> Describa detalladamente a los clientes a los que están dirigidos los productos/servicios.",
+          "ejemplo": "<b>Considere las siguientes preguntas orientadoras</b>: ¿Quiénes son sus clientes o potenciales clientes? ¿Cuáles son sus principales características (edad, ubicación, entre otras)? ¿Cuál es la necesidad que estos clientes manifiestan?.",
+          "status": "obligatorio"
+        },
+        "2": {
+          "pregunta": "<b>CANALES:</b> Describa detalladamente los canales de venta, distribución y difusión de sus productos/servicios.",
+          "ejemplo": "<b>Considere las siguientes preguntas orientadoras</b>: ¿Dónde vende sus productos? ¿Cómo son el o los locales donde vende? ¿Qué tipo de envases utiliza? ¿Cómo distribuye sus productos? ¿Cómo promociona sus productos/servicios? ¿Cuáles son sus medios de pago? ¿Cuenta con redes sociales, página web  para promocionar sus productos/servicios y cómo las utiliza? ¿Qué redes sociales utiliza su emprendimiento?",
+          "status": "obligatorio"
+        },
+        "3": {
+          "pregunta": "<b>PRODUCCIÓN:</b> Describa detalladamente la manera en que produce o presta el servicio, destacando equipos, infraestructura, otros.",
+          "ejemplo": "<b>Considere las siguientes preguntas orientadoras</b>: ¿Cómo elabora o prepara los  productos o servicios que ofrece? ¿Con que infraestructura cuenta? ¿Dónde se ubica? ¿Con qué equipamiento cuenta?.",
+          "status": "obligatorio"
+        },
+        "4": {
+          "pregunta": "<b>EQUIPO DE TRABAJO:</b> Describa detalladamente a la o las personas que trabajan en el emprendimiento, detallando los roles o funciones de cada uno. Destaque la experiencia y logros alcanzados.",
+          "ejemplo": "<b>Considere las siguientes preguntas orientadoras</b>: ¿Cuál es el equipo de trabaja? ¿Qué experiencia tienen? ¿Cuáles son los roles o funciones de cada uno? ¿Qué logros pueden destacar como equipo? ¿Cuenta con redes de apoyo para el negocio? ¿Se han capacitado? ¿Están vinculados a alguna institución que apoye el emprendimiento?.",
+          "status": "obligatorio"
+        },
+        "5": {
+          "pregunta": "<b>POTENCIAL:</b> Describa las proyecciones que tiene para los siguientes años en su negocio, destacando las metas a mediano y/o largo plazo en relación a captura de nuevos clientes, generación de nuevos productos y/o servicios, implementación de nuevos canales, incorporación de nuevas fuentes de ingreso, entre otros.",
+          "ejemplo": "<b>Considere las siguientes preguntas orientadoras</b>: ¿Cuáles son las principales fortalezas y debilidades de su negocio/emprendimiento? ¿Cómo proyecta su negocio o emprendimiento para los próximos años? ¿Qué espera del negocio/emprendimiento para los siguientes años? ¿Pretende crecer? ¿De qué forma?.",
+          "status": "obligatorio"
+        },
+        "6": {
+          "pregunta": "<b>PROYECTO:</b> Describa detalladamente la iniciativa a desarrollar con el financiamiento destacando los resultados que desea obtener. Cómo estos se relacionan con las metas a mediano y/o largo plazo planteadas anteriormente.",
+          "ejemplo": "<b>Considere las siguientes preguntas orientadoras</b>: ¿Qué hará con el financiamiento adjudicado de este concurso? ¿Como este financiamianto mejorará su negocio o emprendimiento o le permite avanzar en las proyecciones que presentó?.",
+          "status": "obligatorio"
+        },
+        "7": {
+          "archivos": {
+            "0": "<b>PRESUPUESTO:</b> Descargue y complete la siguiente <a href='../files/docs/TABLA_PRESUPUESTOS.docx?v=0.1'>Tabla de Presupuesto</a> y adjúntela aquí."
+          }
+        }
+      }
+    },
+    "2": {
+      "titulo": "Documentación necesaria",
+      "archivos": {
+        "0": "Cédula de identidad <b>POR AMBOS LADOS</b>.",
+        "1": "Cartola del Registro social de Hogares (vigente 2025).",
+        "2": "Otros documentos. Descargue, complete y firme la siguiente <a href='../files/docs/DECLARACION_JURADA_INICIACION_ACTIVIDADES.pdf?v=0.1'>Declaración Jurada</a> y adjúntela aquí."
+      }
+    }
+  }
+}
