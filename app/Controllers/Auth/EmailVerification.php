@@ -43,7 +43,7 @@ class EmailVerification extends BaseController
 
     public function sendVerificationCode()
     {     
-        $verified = 1; 
+        $verified = 0; 
         $email = $this->request->getPost('email');
 
         //validar que el correo sea valido
@@ -57,7 +57,9 @@ class EmailVerification extends BaseController
         if( $user ){
             $updatedTime = Time::parse($user->updated_at);
             if( $updatedTime->isAfter(Time::now()->subSeconds($this->cooldown_email)) ){
-                return redirect()->back()->with('error', "Debe esperar ".$this->cooldown_email." segundos para revalidar el correo");
+                $now = Time::now();
+                $cooldown = $updatedTime->addSeconds( $this->cooldown_email );
+                return redirect()->back()->with('error', "Debe esperar ".$now->difference($cooldown)->getSeconds()." segundos para revalidar el correo");
             }
 
             //verificar si el codigo esta vencido, o si el usuario ya tiene un profile creado, ambos casos,  verified = 0
@@ -83,7 +85,8 @@ class EmailVerification extends BaseController
         session()->set('preverification_email', $email);
 
         //enviar correo con el codigo de verificacion
-        $message = view('email/verification_email', ['code' => $code]);
+        $message = view('email/verification_email', ['code' => $data['code']]);
+
         $send = sendEmail($email, null, 'Código de verificación para Lukas para Emprender 2026', $message, null);
 
         if($send){
@@ -107,13 +110,15 @@ class EmailVerification extends BaseController
                       ->asObject()
                       ->first();
         //si correo y codigo no coinciden, o el codigo ha expirado (tiempo maximo: 1 hora), mostrar error
-        if($user && Time::now()->isAfter($user->expires_at)){
+        if( empty($user) || Time::now()->isAfter($user->expires_at)){
             return redirect()->back()->with('error', 'Código de verificación inválido o expirado');
         }
         //actualizar tabla de verificacion de correo, seteando verified en 1
         $user->verified = 1;
         $model->save($user);
-
+        
+        //solo por orden, eliminamos el preverification y lo pasamos a verified
+        session()->remove('preverification_email');
         session()->set([
             'verified_email_id' => $user->id,
             'verified_email'    => $email,

@@ -27,14 +27,13 @@
                       <input class="form-control" id="input_rut" type="text" name="rut" value="" placeholder="12356789-0" oninput="checkRut(this)" />
                       <label for="input_rut">RUT</label>
                   </div>
-                  <div class="form-floating input-group mb-3">
+                  <div class="form-floating input-group">
                       <input class="form-control" id="input_password" name="password" type="password" placeholder="*************" />
-                      <button class="btn btn-light rounded-end border px-3" id="toggle_button" type="button"><i id="toggle_icon" class="fa-solid fa-eye-slash"></i></button>
+                      <button class="btn btn-light rounded-end border px-3 toggle_button" type="button"><i id="toggle_icon" class="fa-solid fa-eye-slash"></i></button>
                       <label for="input_password" style="z-index:9;">Contraseña</label>
                   </div>
-                  <div class="form-check mb-3">
-                      <input class="form-check-input" id="input_remember" type="checkbox" value="" />
-                      <label class="form-check-label" for="input_remember">Recordar contraseña</label>
+                  <div class="mt-2 mb-3">
+                      <small class="text-danger d-none" id="activate_mayus">Bloqueo de mayúsculas activado</small>
                   </div>
                   <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
                       <a class="small" href="<?= base_url('auth/password_reset'); ?>">No recuerdas tu contraseña?</a>

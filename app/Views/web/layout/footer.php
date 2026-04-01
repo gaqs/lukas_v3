@@ -1,14 +1,34 @@
-<!-- Toast prueba mensajes exito y error  -->
-<div class="position-fixed w-100" style="top:2rem;pointer-events: none; touch-action: none;z-index:9999;">
-  <div id="alert_toast" class="toast border-0 fade" data-bs-delay="8000" role="alert" aria-live="assertive" aria-atomic="true">
-    <div class="toast-header">
-      <i class="fa-solid fa-bell me-2"></i>
-      <strong class="me-auto">¡Atención!</strong>
-      <small></small>
-      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-    </div>
-    <div class="toast-body text-center">
-      <!-- Mensaje de error o exito -->
+<!-- Modal de mensajes de alerta -->
+<div class="modal fade alert_modal" id="alert_modal" tabindex="-1" aria-labelledby="alert_modal_label" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="alert_modal_label">
+          <i class="fa-solid fa-triangle-exclamation"></i> Atención
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close" name="button"></button>
+      </div>
+
+      <div class="modal-body px-3">
+        <!---->
+      </div>
+
+      <div class="modal-footer d-none border-0">
+        <a href="#" type="button" class="btn btn-primary modal-link btn_confirm" name="button">
+          Confirmar
+        </a>
+
+        <form action="#" class="modal-form d-none" method="POST">
+          <?= csrf_field() ?>
+          <button type="submit" class="btn btn-primary" name="button">
+            Confirmar
+          </button>
+        </form>
+        <button type="button" class="btn btn-secondary btn_confirm" name="button" data-bs-dismiss="modal">
+            Cancelar
+        </button>
+      </div>
+      
     </div>
   </div>
 </div>

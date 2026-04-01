@@ -1,0 +1,1299 @@
+diff --git a/app/Views/web/layout/navbar.php b/app/Views/web/layout/navbar.php
+index bf1c4ab..e881550 100644
+--- a/app/Views/web/layout/navbar.php
++++ b/app/Views/web/layout/navbar.php
+@@ -42,7 +42,7 @@
+           <a class="nav-link <?= ($uri->getSegment(1) == 'nosotros' ? 'active' : null) ?>"  href="<?= base_url('#ayuda'); ?>">Ayuda</a>
+         </li>
+ 
+-        <?php if( session()->get('loggedIn') && session()->get('role') == 'user' ):?>
++        <?php if( session()->get('loggedIn') ):?>
+ 
+           <li class="nav-item dropdown nav_register">
+             <a class="nav-link dropdown-toggle fw-boldest text-white" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+@@ -50,7 +50,14 @@
+             </a>
+             <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDropdown">
+               <li><a class="dropdown-item" href="<?= base_url('profile'); ?>">Perfil</a></li>
+-              <li><a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#logout_modal" style="cursor: pointer;">Cerrar sesiÃ³n</a></li>
++              <?php if( session()->get('role') == 'admin'): ?>
++                <li><a class="dropdown-item" href="<?= base_url('admin'); ?>">AdministraciÃ³n</a></li>
++              <?php endif; ?>
++              <li>
++                <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#alert_modal" data-bs-type="alert" data-bs-message="Â¿EstÃ¡ seguro que desea cerrar su sesiÃ³n actual?" data-bs-link="<?= base_url('auth/logout'); ?>" style="cursor: pointer;">
++                  Cerrar sesiÃ³n
++                </a>
++              </li>
+             </ul>
+           </li>
+ 
+@@ -73,23 +80,3 @@
+     </div>
+   </div>
+ </nav>
+-
+-<!-- Modal confirmacion de cierre de sesion -->
+-<div class="modal fade" id="logout_modal" tabindex="-1" aria-labelledby="logout_modal_label" aria-hidden="true">
+-  <div class="modal-dialog">
+-    <div class="modal-content">
+-      <div class="modal-header">
+-        <h5 class="modal-title" id="logout_modal_label">Logout</h5>
+-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close" name="button"></button>
+-      </div>
+-      <div class="modal-body">
+-        Â¿EstÃ¡ seguro que desea cerrar su sesiÃ³n actual?
+-      </div>
+-      <div class="modal-footer">
+-        <a href="<?= base_url('auth/logout'); ?>">
+-          <button type="button" class="btn btn-primary" name="button"><i class="fas fa-sign-out-alt"></i> Cerrar SesiÃ³n</button>
+-        </a>
+-      </div>
+-    </div>
+-  </div>
+-</div>
+diff --git a/app/Views/web/sections/form/__form.php b/app/Views/web/sections/form/__form.php
+deleted file mode 100644
+index afda52b..0000000
+--- a/app/Views/web/sections/form/__form.php
++++ /dev/null
+@@ -1,312 +0,0 @@
+-<?= $this->extend('web/layout/app') ?>
+-
+-<?= $this->section('title') ?>Inicio <?= $this->endSection() ?>
+-
+-<?= $this->section('main') ?>
+-
+-<?php
+-$json = json_decode($questions);
+-$formulario = (array) $json->formulario;
+-
+-//???????????
+-$readonly = ($results_id == 6) ? 'readonly' : null;
+-$disabled = ($results_id == 6) ? 'disabled' : null;
+-$editable = ($results_id == 6) ? 'false' : 'true';
+-?>
+-
+-<!-- form empresa/pregunta 4/ sin textbox solo archivo***  -->
+-
+-<div class="container mt-3 mb-5">
+-  <?php if ($survey_id == '1') { ?>
+-    <div class="row mb-3">
+-      <div class="col-md-12 alert alert-warning">
+-        <p class="mb-0">
+-          <i class="fa-solid fa-exclamation-triangle"></i>
+-          <b>Importante:</b> De acuerdo con la <b>Ley NÂ° 21.713, es obligatorio que las personas seleccionadas formalicen su emprendimiento</b> para poder recibir los fondos de este programa. Esto implica estar legalmente habilitado para operar como empresa o persona natural con giro ante el SII.
+-          <br><br>
+-          <b>La no formalizaciÃ³n impedirÃ¡ la entrega de los recursos adjudicados.</b>
+-        </p>
+-      </div>
+-    </div>
+-  <?php } ?>
+-  <div class="row text-center mb-3 text-white bg-primary bg-gradient pt-2 pb-1 rounded">
+-    <div class="col-md-12">
+-      <h3>
+-        <?= $json->nombre; ?>
+-      </h3>
+-    </div>
+-  </div>
+-
+-  <form class="needs-validation" id="form" enctype="multipart/form-data" autocomplete="off"> <!-- action="<?= base_url('form/save_form'); ?>" method="post" -->
+-    <?= csrf_field() ?>
+-
+-    <input type="hidden" name="survey_id" value="<?= set_value('survey_id', $survey_id); ?>">
+-    <div class="row">
+-      <div class="card p-0 mb-3">
+-        <div class="card-header pt-3">
+-          <h5><i class="fas fa-pen-square"></i> Datos BÃ¡sicos</h5>
+-        </div>
+-        <div class="card-body">
+-          <div class="row">
+-
+-            <div class="col-md-4 mb-3">
+-              <label for="input_name" class="form-label">Nombre<span class="text-danger">*</span></label>
+-              <span class="fas fa-user icon-input"></span>
+-              <input type="text" class="form-control" id="input_name" name="name" value="<?= set_value('name', $user->name); ?>">
+-            </div>
+-            <div class="col-md-5 mb-3">
+-              <label for="input_lastname" class="form-label">Apellidos<span class="text-danger">*</span></label>
+-              <span class="fas fa-user-friends icon-input"></span>
+-              <input type="text" class="form-control" id="input_lastname" name="lastname" value="<?= set_value('lastname', $user->lastname); ?>">
+-            </div>
+-            <div class="col-md-3 mb-3">
+-              <label for="input_rut" class="form-label">RUT<span class="text-danger">*</span></label>
+-              <i class="fa-solid fa-address-card icon-input"></i>
+-              <input type="text" class="form-control" id="input_rut" name="rut" value="<?= $user->rut; ?>" readonly>
+-            </div>
+-            <div class="col-md-3 mb-3">
+-              <label for="sex_select" class="form-label">Sexo</label>
+-              <select class="form-select" id="sex_select" name="sex" aria-label="Default select example">
+-                <option value=" " <?= $user->sex == '' ? 'selected=true' : null ?> selected>No informar</option>
+-                <option value="F" <?= $user->sex == 'F' ? 'selected=true' : null ?>>Femenino</option>
+-                <option value="M" <?= $user->sex == 'M' ? 'selected=true' : null ?>>Masculino</option>
+-                <option value="O" <?= $user->sex == '0' ? 'selected=true' : null ?>>Otro</option>
+-              </select>
+-            </div>
+-            <div class="col-md-3 mb-3">
+-              <label for="birthday_input" class="form-label">Fecha de nacimiento</label>
+-              <input type="date" class="form-control optional" id="birthday_input" name="birthday" value="<?= set_value('birthday', $user->birthday); ?>">
+-            </div>
+-            <div class="col-md-3 mb-3">
+-              <label for="input_phone" class="form-label">TelÃ©fono celular<span class="text-danger">*</span></label>
+-              <div class="input-group">
+-                <span class="input-group-text">+56 9</span>
+-                <input type="text" class="form-control" id="input_phone" name="phone" aria-describedby="" value="<?= set_value('phone', $user->phone); ?>" maxlength="8">
+-              </div>
+-            </div>
+-            <div class="col-md-3 mb-3">
+-              <label for="sector_select" class="form-label">Sector</label>
+-              <select class="form-select" id="sector_select" name="sector" aria-label="Default select example">
+-                <option value="urbano" <?= $user->sector == 'urbano' ? 'selected=true' : null ?>>Urbano</option>
+-                <option value="rural" <?= $user->sector == 'rural' ? 'selected=true' : null ?>>Rural</option>
+-              </select>
+-            </div>
+-            <div class="col-md-9 mb-3">
+-              <label for="input_address" class="form-label">DirecciÃ³n<span class="text-danger">*</span></label>
+-              <i class="fa-solid fa-location-dot icon-input"></i>
+-              <input type="text" class="form-control" id="input_address" name="address" aria-describedby="" value="<?= set_value('address', $user->address); ?>">
+-            </div>
+-            <div class="col-md-6 mb-3">
+-              <label for="input_email" class="form-label">Correo electrÃ³nico<span class="text-danger">*</span></label>
+-              <span class="fas fa-envelope icon-input"></span>
+-              <input type="email" class="form-control" id="input_email" name="email" aria-describedby="" value="<?= $user->email; ?>" readonly>
+-            </div>
+-            <div class="col-md-6 mb-3">
+-              <label for="input_optional_email" class="form-label">Correo opcional</label>
+-              <span class="fas fa-envelope icon-input"></span>
+-              <input type="email" class="form-control optional" id="input_optional_email" name="optional_email" aria-describedby="" value="<?= $user->optional_email; ?>">
+-            </div>
+-
+-            <div class="col-md-4 mb-3">
+-              <label for="native_group_select" class="form-label">Pueblo originario</label>
+-              <select class="form-select" id="native_group_select" name="id_native">
+-                <option value="0">No</option>
+-                <?= native_group(set_value('id_native', $user->id_native)); ?>
+-              </select>
+-            </div>
+-            <div class="col-md-8 mb-3">
+-              <label for="input_agrupation" class="form-label">AgrupaciÃ³n</label>
+-              <input type="text" class="form-control optional" id="input_agrupation" name="agrupation" aria-describedby="" value="<?= set_value('agrupation', $user->agrupation); ?>">
+-              <small class="form-text">*De no pertenecer a alguna, dejar el campo vacio.</small>
+-            </div>
+-
+-            <div class="col-md-4 mb-3">
+-              <label for="input_name" class="form-label">Banco<span class="text-danger">*</span></label>
+-              <select class="form-select" aria-label="" name="bank_name" autocomplete="off">
+-                <?= bancos($bank->name); ?>
+-              </select>
+-            </div>
+-            <div class="col-md-4 mb-3">
+-              <label for="input_type" class="form-label">Cuenta<span class="text-danger">*</span></label>
+-              <select class="form-select" aria-label="" name="type" autocomplete="off">
+-                <?= cuentas($bank->type); ?>
+-              </select>
+-            </div>
+-            <div class="col-md-4 mb-3">
+-              <label for="input_number" class="form-label">NÃºmero cuenta<span class="text-danger">*</span></label>
+-              <i class="fa-solid fa-address-card icon-input"></i>
+-              <input type="text" class="form-control allownumeric" maxlength="24" id="input_number" name="number" value="<?= set_value('number', $bank->number) ?>">
+-            </div>
+-            <div class="row">
+-              <small>
+-                <p class="text-end text-danger"><b>*</b>Obligatorio</p>
+-              </small>
+-            </div>
+-          </div>
+-        </div>
+-      </div>
+-    </div>
+-
+-    <?php
+-
+-    for ($i = 0; $i < count($formulario); $i++) {
+-      echo '<div class="row">
+-            <div class="card p-0 mb-3 ' . ($formulario[$i]->titulo == '' ? 'd-none' : null) . '">
+-              <div class="card-header pt-3">
+-              <h5>
+-                <i class="fas fa-pen-square"></i> ' . $formulario[$i]->titulo . '
+-              </h5>
+-              </div>
+-              <div class="card-body">';
+-
+-      if (isset($formulario[$i]->datos) && $formulario[$i]->datos != '') {
+-        echo '<div class="row">';
+-        $count = 0;
+-        foreach ($formulario[$i]->datos as $key) {
+-
+-          echo '<div class="mb-3 col-md-6">
+-                <label for="input_datos_' . $count . '" class="form-label mb-1">' . ($count + 1) . '.- ' . $key->pregunta . '
+-                  <i class="fa-solid fa-circle-question help_icon" data-bs-toggle="popover"  data-bs-custom-class="custom_popover" data-bs-trigger="hover focus" data-bs-html="true" data-bs-content="<b>Ejemplo</b>. ' . $key->ejemplo . '"></i>
+-                </label>
+-                <input type="text" class="form-control" id="input_datos_' . $count . '" name="data[0][' . $count . ']" value="' . set_value("data[0][" . $count . "]", $answers[0][$count] ?? null) . '">
+-              </div>';
+-          $count++;
+-        }
+-        echo '</div>';
+-      } //datos (nombre proyecto)
+-
+-      if (isset($formulario[$i]->cuestionario)) {
+-        echo '<div class="row">';
+-        $count = 0; //contador numero formulario
+-        $aux = 0; //contador numero archivo por orden de respuesta
+-        foreach ($formulario[$i]->cuestionario as $key) {
+-
+-          if (isset($key->pregunta)) {
+-            echo '<div class="mb-4">
+-                <label for="textarea_cuestionario_' . $count . '" class="form-label label_questions">
+-                ' . ($count + 1) . '.- ' . $key->pregunta . '
+-                  <i tabindex=0 class="fa-solid fa-circle-question help_icon" data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-custom-class="custom_popover" data-bs-html="true" data-bs-content="' . $key->ejemplo . '"></i>
+-                  <span class="letter_count">3000</span>
+-                </label>
+-                <textarea class="form-control mb-3 textarea_cuestionario" id="textarea_cuestionario_' . $count . '" rows="5" data-limit=3000 name="data[1][' . $count . ']" ' . $readonly . '>' . set_value("data[1][" . $count . "]", $answers[1][$count] ?? null) . '</textarea>
+-              </div>';
+-          }
+-
+-          if (isset($key->archivos)) {
+-            echo '<div class="mb-4">';
+-            foreach ($key->archivos as $row) {
+-              echo '<div class="mb-3 col-md-12">
+-                    <label for="formFile" class="form-label mb-0 file_label_' . ($count + 1) . '">' . ($count + 1) . '.- ' . $row . ' </label>
+-                    <small class="form-text mt-0 mb-2 fw-light f-small d-block"> (TamaÃ±o mÃ¡ximo 20 mb. Formatos permitidos .jpeg, .jpg, .png, .pdf, .doc, .xls, .docx, .xslx, .odt, y .odf)</small>
+-                    <div class="row mb-3 ' . (!isset($file_list[1][$aux]) ? 'd-none' : null) . '" id="uploadedFile">
+-                      <div class="col-md-12">
+-                        <div class="input-group w-50">
+-                          <input type="text" class="form-control" value="DOCUMENTO COMPLEMENTARIO #' . ($aux + 1) . '" aria-label="" readonly>
+-                          <a href="' . base_url('public/files/usuarios') . '/' . session()->get('rut') . '/' . $survey_id . '/' . ($file_list[1][$aux] ?? null) . '?v=' . rand(0, 50) . '" class="btn btn-outline-success z_index_0" target="_blank" type="button" data-bs-tooltip="true" data-bs-placement="top" title="Ver/Descargar"><i class="fa-solid fa-eye"></i></a>
+-                          <button class="btn btn-outline-danger z_index_0" id="delete_file" type="button" value="' . ($file_list[1][$aux] ?? null) . '" data-bs-tooltip="true" data-bs-placement="top" title="Eliminar">
+-                            <i class="fa-solid fa-trash-can"></i>
+-                          </button>
+-                        </div>
+-                      </div>
+-                    </div>
+-                    <input class="form-control w-50 mb-4  ' . (isset($file_list[1][$aux]) ? 'd-none' : null) . '" type="file" id="formFile" name="comp[]">
+-                    <div class="feedback text-start mb-4"></div>
+-                  </div>';
+-              $aux++;
+-            }
+-            echo '</div>';
+-          } //archivos adjuntos
+-          $count++;
+-        }
+-        echo '</div>';
+-      } //cuestionario
+-
+-
+-
+-      if (isset($formulario[$i]->archivos)) {
+-        echo '<div class="row">';
+-        $count = 0;
+-        foreach ($formulario[$i]->archivos as $key) {
+-          echo '<div class="mb-3 col-md-12">
+-                <label for="formFile" class="form-label mb-0">' . ($count + 1) . '.- ' . $key . '</label>
+-                <small class="form-text mt-0 mb-2 fw-light f-small d-block"> (TamaÃ±o mÃ¡ximo 20 mb. Formatos permitidos .jpeg, .jpg, .png, .pdf, .doc, .xls, .docx, .xslx, .odt, y .odf)</small>
+-                  <div class="row ' . (!isset($file_list[2][$count]) ? 'd-none' : null) . '" id="uploadedFile">
+-                  <div class="col-md-12">
+-                    <div class="input-group w-50">
+-                      <input type="text" class="form-control" value="DOCUMENTO NECESARIO #' . ($count + 1) . '" aria-label="" readonly>
+-                      <a href="' . base_url('public/files/usuarios') . '/' . session()->get('rut') . '/' . $survey_id . '/' . ($file_list[2][$count] ?? null) . '?v=' . rand(0, 50) . '" target="_blank" class="btn btn-outline-success z_index_0" type="button" data-bs-tooltip="true" data-bs-placement="top" title="Ver/Descargar"><i class="fa-solid fa-eye"></i></a>
+-                      <button class="btn btn-outline-danger z_index_0 ' . $disabled . '" id="delete_file" type="button" value="' . ($file_list[2][$count] ?? null) . '" data-bs-tooltip="true" data-bs-placement="top" title="Eliminar">
+-                        <i class="fa-solid fa-trash-can"></i>
+-                      </button>
+-                    </div>
+-                  </div>
+-                </div>
+-              <input class="form-control w-50 ' . (isset($file_list[2][$count]) ? 'd-none' : null) . ' type="file" id="formFile" name="file[]">
+-              <div class="feedback text-start mb-3"></div>
+-            </div>';
+-          $count++;
+-        }
+-      } //archivos
+-
+-      echo '</div>
+-      </div>
+-    </div>';
+-    
+-    } //formulario
+-
+-
+-    if (isset($validation)) {
+-      echo '<div class="col-12 mb-3">' . $validation->listErrors('custom') . '</div>';
+-    }
+-
+-    ?>
+-    <div class="row">
+-      <div class="col-6 mt-4 ps-0">
+-        <button type="submit" id="save_form" name="submit_button" class="btn btn-success btn-lg w-100 submit_something always_show" value="save_form">
+-          <i class="fa-solid fa-floppy-disk"></i> Guardar
+-        </button>
+-      </div>
+-      <div class="col-6 d-flex align-items-center mt-4 pe-0">
+-        <button type="submit" id="send_form" name="submit_button" class="btn btn-primary btn-lg w-100 submit_something" value="send_form">
+-          <i class="fa-solid fa-paper-plane"></i> Enviar
+-        </button>
+-      </div>
+-    </div>
+-  </form>
+-  <!--</form>-->
+-</div>
+-</div>
+-<script type="text/javascript">
+-  $(document).ready(function() {
+-
+-    //cuando boton send form aparece en pantalla, boton guardar vuelve a su posicion
+-    var observer = new IntersectionObserver(function(entries) {
+-      var btn = $('#save_form');
+-      if (entries[0].isIntersecting === true) {
+-        btn.removeClass('always_show');
+-      } else {
+-        btn.addClass('always_show');
+-      }
+-      //console.log('Element is fully visible in screen')
+-    }, {
+-      threshold: [0.5]
+-    });
+-    observer.observe(document.querySelector("#send_form"))
+-  });
+-
+-  //ahora los textarea se guardan
+-  const textareas = document.querySelectorAll('textarea');
+-  textareas.forEach(textarea => {
+-    textarea.addEventListener('input', () => {
+-      localStorage.setItem(textarea.id, textarea.value);
+-    });
+-
+-    //recuerar el contenido del textarea
+-    const saved_textarea = localStorage.getItem(textarea.id);
+-    if (saved_textarea) {
+-      textarea.value = saved_textarea;
+-    }
+-  });
+-</script>
+-
+-<?= $this->endSection() ?>
+\ No newline at end of file
+diff --git a/app/Views/web/sections/form/datos.php b/app/Views/web/sections/form/datos.php
+deleted file mode 100644
+index 4786b88..0000000
+--- a/app/Views/web/sections/form/datos.php
++++ /dev/null
+@@ -1,14 +0,0 @@
+-<div class="row">
+-
+-<?php foreach ($datos as $i => $dato): ?>
+-
+-  <div class="mb-3 col-md-6">
+-    <label class="form-label mb-1">
+-        <?= ($i+1).'.- '.$dato->pregunta ?>
+-    </label>
+-    <input type="text" class="form-control" name="data[0][<?= $i ?>]" value="<?= set_value("data[0][$i]", $answers[0][$i] ?? '') ?>">
+-  </div>
+-
+-<?php endforeach ?>
+-
+-</div>
+diff --git a/app/Views/web/sections/form/index.php b/app/Views/web/sections/form/index.php
+index 947a0c8..f7a7952 100644
+--- a/app/Views/web/sections/form/index.php
++++ b/app/Views/web/sections/form/index.php
+@@ -37,7 +37,7 @@ $formulario = (array) $json->formulario;
+     <form action="<?= isset($user_survey_id) ? base_url('form/update/'.$user_survey_id) : base_url('form/create')   ?>" method="POST" enctype="multipart/form-data" autocomplete="off">
+       
+       <?= csrf_field() ?>
+-
++ 
+       <input type="hidden" name="survey_id" value="<?= set_value('survey_id', $survey_id); ?>">
+ 
+       <div class="row">
+@@ -48,7 +48,9 @@ $formulario = (array) $json->formulario;
+           <div class="card-body">
+             <?php showFlashMessage('user'); ?>
+             <?php showFlashMessage('bank'); ?>
++            <!-- Datos basicos del usuario desde perfil -->
+             <?= view('web/sections/profile/user') ?>
++            <!-- Datos basicos del banco desde perfil -->
+             <?= view('web/sections/profile/bank') ?>
+             <small>
+               <p class="text-end text-danger"><b>*</b>Obligatorio</p>
+@@ -68,7 +70,8 @@ $formulario = (array) $json->formulario;
+               'seccion' => $seccion,
+               'answers' => $answers ?? '',
+               'file_list' => $files ?? '',
+-              'survey_id' => $survey_id
++              'survey_id' => $survey_id,
++              'user_id' => $user_id,
+             ]);
+           }
+           ?>
+@@ -79,12 +82,12 @@ $formulario = (array) $json->formulario;
+ 
+       <div class="row">
+         <div class="col-6 mt-4 ps-0">
+-          <button type="submit" id="save_form" name="submit_button" class="btn btn-success btn-lg w-100 submit_something always_show" value="save">
++          <button type="submit" id="save_form" name="form_button" class="btn btn-success btn-lg w-100 submit_something always_show" value="save">
+             <i class="fa-solid fa-floppy-disk"></i> Guardar
+           </button>
+         </div>
+-        <div class="col-6 d-flex align-items-center mt-4 pe-0">
+-          <button type="submit" id="send_form" name="submit_button" class="btn btn-primary btn-lg w-100 submit_something" value="send">
++        <div class="col-6 mt-4 pe-0">
++          <button type="submit" id="send_form" name="form_button" class="btn btn-primary btn-lg w-100 submit_something" value="send">
+             <i class="fa-solid fa-paper-plane"></i> Enviar
+           </button>
+         </div>
+@@ -96,4 +99,5 @@ $formulario = (array) $json->formulario;
+   </div>
+ </section>
+ 
++
+ <?= $this->endSection() ?>
+\ No newline at end of file
+diff --git a/app/Views/web/sections/form/partials/archivos.php b/app/Views/web/sections/form/partials/archivos.php
+index 7813140..d5f267b 100644
+--- a/app/Views/web/sections/form/partials/archivos.php
++++ b/app/Views/web/sections/form/partials/archivos.php
+@@ -2,43 +2,43 @@
+ 
+ <?php foreach ($archivos as $i => $archivo): ?>
+ 
+-    <?php $existing = $file_list[2][$i] ?? null; ?>
++    <?php $file = $file_list[2][$i] ?? null; ?>
+ 
+     <div class="mb-3">
+ 
+-        <label class="form-label">
+-
+-            <?= ($i + 1).'.- '.$archivo ?>
+-
+-        </label>
+-
+-        <?php if ($existing): ?>
+-
+-            <div class="input-group w-50 mb-3">
+-
+-                <input type="text" class="form-control" value="DOCUMENTO NECESARIO #<?= $i + 1 ?>" readonly>
+-
+-                <a href="<?= base_url('public/files/usuarios/' . session()->get('rut') . '/' . $survey_id . '/' . $existing) ?>" target="_blank" class="btn btn-outline-success">
+-                    <i class="fa-solid fa-eye"></i>
+-                </a>
+-
+-                <button type="button" class="btn btn-outline-danger <?= $disabled ?>" value="<?= esc($existing) ?>" id="delete_file" >
+-                    <i class="fa-solid fa-trash-can"></i>
+-                </button>
+-
++        <label class="form-label"><?= ($i + 1).'.- '.$archivo ?></label>
++
++        <?php if ($file): ?>
++            
++            <div class="row">
++                <div class="col-12 col-md-7">
++                    <div class="input-group w-100 mb-3">
++                        <input type="text" class="form-control bg-body-secondary" value="DOCUMENTO NECESARIO #<?= $i + 1 ?>" readonly>
++                        <a href="<?= base_url('public/uploads/usuarios/' . $user_id. '/' . $survey_id . '/' . $file) ?>" target="_blank" class="btn btn-outline-success">
++                            <i class="fa-solid fa-eye"></i>
++                        </a>
++                        <a class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#alert_modal" data-bs-type="link" data-bs-message="Â¿Esta seguro de querer eliminar este archivo?" data-bs-link="<?= base_url('form/delete/file?user_id='.$user_id.'&survey_id='.$survey_id.'&file_name='.$file) ?>">
++                            <i class="fa-solid fa-trash-can"></i>
++                        </a>
++
++                    </div>
++                </div>
+             </div>
+-
+-        <?php endif ?>
+-
+-
+-        <input type="file" class="form-control w-50 <?= $existing ? 'd-none' : '' ?>" name="file[]" >
+-
+-        <div class="feedback"></div>
+-
+-        <small class="form-text d-block mb-2">
+-            TamaÃ±o mÃ¡ximo 20 mb.
+-        </small>
+-
++            
++        <?php endif; ?> 
++        
++        <div class="row">
++            <div class="col-12 col-md-7">
++                <div class="<?= $file ? 'd-none' : '' ?>">
++                    <input type="file" class="form-control w-100" name="file[]" >
++                    <small class="form-text d-block mb-2">
++                    TamaÃ±o mÃ¡ximo 20 mb. Formatos permitidos .jpeg, .jpg, .png, .pdf, .doc, .xls, .docx, .xslx, .odt, y .odf
++                    </small>
++                </div>
++            </div>
++        </div>
++        
++        
+     </div>
+ 
+ <?php endforeach ?>
+diff --git a/app/Views/web/sections/form/partials/cuestionario.php b/app/Views/web/sections/form/partials/cuestionario.php
+index 4b3edd1..bc5a37c 100644
+--- a/app/Views/web/sections/form/partials/cuestionario.php
++++ b/app/Views/web/sections/form/partials/cuestionario.php
+@@ -12,11 +12,10 @@ foreach ($cuestionario as $i => $item):
+     <?php if (!empty($item->pregunta)): ?>
+ 
+         <div class="mb-4">
+-
+             <label class="form-label label_questions">
+ 
+                 <?= ($i + 1).'.- '.$item->pregunta ?>
+-
++ 
+                 <?php if (!empty($item->ejemplo)): ?>
+                     <i class="fa-solid fa-circle-question help_icon" data-bs-custom-class="custom_popover" data-bs-trigger="hover focus" data-bs-toggle="popover" data-bs-html="true" data-bs-content="<?= esc($item->ejemplo) ?>">
+                     </i>
+@@ -25,19 +24,16 @@ foreach ($cuestionario as $i => $item):
+ 
+             </label>
+ 
+-            <textarea class="form-control textarea_cuestionario" rows="5" data-limit="3000" name="data[1][<?= $i ?>]" id="textarea_cuestionario_<?= $i ?>" ><?= set_value("data[1][$i]", $answers[1][$i] ?? '') ?></textarea>
+-
++            <textarea class="form-control textarea_cuestionario" rows="5" data-limit="3000" maxlength="3000" name="data[1][<?= $i ?>]" id="textarea_cuestionario_<?= $i ?>" ><?= old( "data[1][$i]", $answers[1][$i] ?? '' )  ?></textarea>
+         </div>
+ 
+     <?php endif ?>
+ 
+-
+-
+     <?php if (!empty($item->archivos)): ?>
+ 
+         <?php foreach ($item->archivos as $archivo): ?>
+ 
+-            <?php $existing = $file_list[1][$fileIndex] ?? null; ?>
++            <?php $file = $file_list[1][$fileIndex] ?? null; ?>
+ 
+             <div class="mb-4">
+ 
+@@ -45,31 +41,35 @@ foreach ($cuestionario as $i => $item):
+                     <?= ($fileIndex + 1).'.- '. $archivo ?>
+                 </label>
+ 
+-                <?php if ($existing): ?>
+-
+-                    <div class="input-group w-50 mb-3">
+-
+-                        <input type="text" class="form-control" value="DOCUMENTO COMPLEMENTARIO #<?= $fileIndex + 1 ?>" readonly>
+-
+-                        <a href="<?= base_url('public/files/usuarios/' . session()->get('rut') . '/' . $survey_id . '/' . $existing) ?>" target="_blank" class="btn  btn-outline-success">
+-                            <i class="fa-solid fa-eye"></i>
+-                        </a>
+-
+-                        <button type="button" class="btn btn-outline-danger" value="<?= esc($existing) ?>" id="delete_file">
+-                            <i class="fa-solid fa-trash-can"></i>
+-                        </button>
+-
++                <?php if ($file): ?>
++
++                    <div class="row">
++                        <div class="col-12 col-md-7">
++                            <div class="input-group w-100 mb-3">
++                                <input type="text" class="form-control bg-body-secondary" value="DOCUMENTO COMPLEMENTARIO #<?= $fileIndex + 1 ?>" readonly>
++                                <a href="<?= base_url('public/uploads/usuarios/'.$user_id.'/'.$survey_id.'/'.$file) ?>" target="_blank" class="btn  btn-outline-success">
++                                    <i class="fa-solid fa-eye"></i>
++                                </a>
++                                <a href="<?= base_url('form/delete/file?user_id='.$user_id.'&survey_id='.$survey_id.'&file_name='.$file) ?>" class="btn btn-outline-danger" id="delete_file">
++                                    <i class="fa-solid fa-trash-can"></i>
++                                </a>
++                            </div>
++                        </div>
+                     </div>
+ 
+-                <?php endif ?>
+-
+-                <input type="file" class="form-control w-50 <?= $existing ? 'd-none' : '' ?>" name="comp[]">
+-
+-                <div class="feedback"></div>
+-
+-                <small class="form-text d-block mb-2">
+-                    TamaÃ±o mÃ¡ximo 20 mb.
+-                </small>
++                <?php endif; ?>
++
++                <div class="row">
++                        <div class="col-12 col-md-7">
++                            <div class="<?= $file ? 'd-none' : '' ?>">
++                                <input type="file" class="form-control w-100 <?= $file ? 'd-none' : '' ?>" name="comp[]">
++                                <div class="feedback"></div>
++                                <small class="form-text d-block mb-2">
++                                    TamaÃ±o mÃ¡ximo 20 mb. Formatos permitidos .jpeg, .jpg, .png, .pdf, .doc, .xls, .docx, .xslx, .odt, y .odf
++                                </small>
++                            </div>
++                        </div>
++                    </div>
+ 
+             </div>
+ 
+diff --git a/app/Views/web/sections/form/section.php b/app/Views/web/sections/form/section.php
+index a69d967..b5dca7b 100644
+--- a/app/Views/web/sections/form/section.php
++++ b/app/Views/web/sections/form/section.php
+@@ -19,7 +19,8 @@
+         'cuestionario' => $seccion->cuestionario,
+         'answers' => $answers,
+         'file_list' => $file_list,
+-        'survey_id' => $survey_id
++        'survey_id' => $survey_id,
++        'user_id' => $user_id,
+       ]);
+     }
+ 
+@@ -27,7 +28,8 @@
+       echo view('web/sections/form/partials/archivos', [
+         'archivos' => $seccion->archivos,
+         'file_list' => $file_list,
+-        'survey_id' => $survey_id
++        'survey_id' => $survey_id,
++        'user_id' => $user_id,
+       ]);
+     }
+     ?>
+diff --git a/app/Views/web/sections/home.php b/app/Views/web/sections/home.php
+index ca31e98..f59f91d 100644
+--- a/app/Views/web/sections/home.php
++++ b/app/Views/web/sections/home.php
+@@ -269,7 +269,7 @@
+         <div class="col-md-6">
+           <h1 class="display-4 passion-one-font fw-bold lh-1 mb-3">Necesitas<br>ayuda?</h1>
+           <p>Puede acercarse a nuestras oficinas ubicadas en:<br><b>Avda. Pdte. IbÃ¡Ã±ez 600, 2do piso - Edificio Consistorial II</b>.<br><br>Comunicarse via correo electrÃ³nico a:<br> <b>lukasparaemprender@puertomontt.cl</b><br><b>lukasparaemprender@gmail.com</b><br><br>o directamente haciendo click en en botÃ³n a continuaciÃ³n.</p>
+-          <a class="btn btn-light text-primary mb-3" href="<?= base_url('home/help'); ?>"><i class="fa-solid fa-circle-question"></i> Contactar soporte</a>
++          <a class="btn btn-light text-primary mb-3" href="<?= base_url('contact'); ?>"><i class="fa-solid fa-circle-question"></i> Contactar soporte</a>
+         </div>
+         <div class="col-md-6">
+           <div class="accordion accordion-flush" id="accordionFlushExample">
+diff --git a/app/Views/web/sections/profile/index.php b/app/Views/web/sections/profile/index.php
+index 74d894e..6c901b6 100644
+--- a/app/Views/web/sections/profile/index.php
++++ b/app/Views/web/sections/profile/index.php
+@@ -10,7 +10,18 @@
+          <div class="col-md-12 p-0 mb-4">
+             <div class="card w-100" style="width: 18rem;">
+                <div class="card-body text-center">
+-                  <?php if (!empty($surveys)) { ?>
++
++               <?php if( session()->get('role') == 'admin' ): ?>
++
++                  <h2 class="card-title">Hola! <?= session()->get('name').' '.session()->get('lastname') ?></h2>
++                     <p class="card-text">
++                        Bienvenido al <b>sistema de administraciÃ³n</b>. Desde aquÃ­ podrÃ¡s gestionar usuarios, postulaciones y administradores.
++                     </p>
++                     <a href="<?= base_url('admin'); ?>" class="btn btn-primary card-link px-5">Ir al Sistema de administraciÃ³n</a>
++
++               <?php else: ?>
++
++                  <?php if (!empty($user_surveys)): ?>
+                      <h3 class="card-title pt-4">Mis Postulaciones</h3>
+                      <div class="card-text px-2">
+                         <div class="table-responsive">
+@@ -28,26 +39,26 @@
+                               <tbody>
+                                  <?php
+                                  $i = 0;
+-                                 
+-                                 foreach ($surveys as $survey) {
+-                                    echo '<tr scope="row" class="' . ($survey->results_id == 3 ? 'text-decoration-line-through' : null) . '">
+-                                          <td>' . ($i + 1) . '</td>
+-                                          <td>' . $survey->id . '</td>
+-                                          <td>' . $survey->name . '</td>
+-                                          <td>' . $survey->created_at . '</td>
+-                                          <td><strong>' . $survey->status . '</strong></td>
+-                                          <td>
+-                                             <div class="btn-group" role="group" aria-label="AcciÃ³n">
+-                                                <a href="' . base_url('form/show?survey_id=' . $survey->surveys_id) . '" class="btn btn-primary" data-bs-tooltip="true" data-bs-placement="top" title="Editar"><i class="fa-solid fa-pen-to-square"></i></a>
+-
+-                                                <a href="' . base_url('export/export_user_survey?user_id=' . session()->get('id') . '&survey_id=' . $survey->surveys_id) . '" target="_blank" class="btn btn-success" data-bs-tooltip="true" data-bs-placement="top" title="Ver"><i class="fa-solid fa-eye"></i></a>
+-
+-                                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#delete_form_modal" data-bs-whatever="' . $survey->id . '" data-bs-tooltip="true" data-bs-placement="top" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button>
+-                                             </div>
+-                                          </td>
+-                                       </tr>';
+-                                 }
++                                 foreach ($user_surveys as $user_survey) {
++                                    $disabled = $user_survey->results_id == 3 || $user_survey->results_id == 2 ? 'disabled' : '';
+                                  ?>
++                                 <tr scope="row" class="">
++                                    <td><?= ($i + 1) ?></td>
++                                    <td><?= $user_survey->id ?></td>
++                                    <td><?= $user_survey->name?></td>
++                                    <td><?= $user_survey->created_at ?></td>
++                                    <td><strong><?= $user_survey->status ?></strong></td>
++                                    <td class="d-flex flex-row justify-content-center">
++                                       <div class="btn-group me-2" role="group" aria-label="AcciÃ³n">
++                                          <a href="<?= base_url('form/edit/'.$user_survey->id.'?survey_id='.$user_survey->surveys_id) ?>" class="btn btn-primary <?= $disabled; ?>" data-bs-tooltip="true" data-bs-placement="top" title="Editar"><i class="fa-solid fa-pen-to-square"></i></a>
++                                          <a href="<?= base_url('form/export?user_id=' . session()->get('id') . '&survey_id=' . $user_survey->surveys_id) ?>" target="_blank" class="btn btn-success" data-bs-tooltip="true" data-bs-placement="top" title="Ver"><i class="fa-solid fa-eye"></i></a>
++                                       </div>
++                                       
++                                       <a class="btn btn-danger <?= $disabled; ?>" data-bs-toggle="modal" data-bs-target="#alert_modal" data-bs-type="form" data-bs-message="Â¿EstÃ¡ seguro de querer eliminar esta postulaciÃ³n? no podra volver a postular a la misma nuevamente." data-bs-link="<?= base_url('form/delete/'.$user_survey->id) ?>" style="cursor: pointer;"><i class="fa-solid fa-trash-can"></i></a>
++
++                                    </td>
++                                 </tr>
++                                 <?php } ?>
+                               </tbody>
+                            </table>
+                         </div>
+@@ -58,7 +69,9 @@
+                            </a>
+                         </div>
+                      </div>
+-                  <?php } else { ?>
++
++                  <?php else: ?>
++
+                      <h2 class="card-title">LUKAS PARA EMPRENDER 2026</h2>
+                      <p class="card-text">
+                         Para entrar al concurso, lea detenidamente las bases, luego, haga click en el botÃ³n <i>postular aquÃ­</i><br>para seleccionar la categorÃ­a a la cual quiera postular.
+@@ -69,7 +82,13 @@
+                         </a>
+                      </p>
+                      <a href="<?= base_url(); ?>/#how" class="btn btn-primary card-link px-5">Postular aquÃ­</a>
+-                  <?php } ?>
++
++                  <?php 
++                     endif;
++                  endif;
++                  
++                  ?>
++
+                </div>
+             </div>
+          </div>
+@@ -168,29 +187,35 @@
+                                  <div class="row justify-content-center">
+                                     <?= csrf_field() ?>
+                                     <div class="col-12 col-md-8">
+-                                       <div class="mb-3">
+-                                          <label for="input_old_password" class="form-label">ContraseÃ±a actual <span class="text-danger">*</span></label>
+-                                          <span class="fas fa-unlock-alt icon-input"></span>
+-                                          <input type="password" class="form-control" name="old_password" id="input_old_password" autocomplete="false" placeholder="*******">
+-                                       </div>
+-                                       <div class="mb-3">
+-                                          <label for="input_new_password" class="form-label">Nueva contraseÃ±a <span class="text-danger">*</span></label>
+-                                          <span class="fas fa-unlock-alt icon-input"></span>
+-                                          <input type="password" class="form-control" name="new_password" id="input_new_password" autocomplete="false" placeholder="*******">
++
++                                       <label for="input_old_password" class="form-label">ContraseÃ±a actual <span class="text-danger">*</span></label>
++                                       <div class="input-group mb-3">
++                                          <span class="input-group-text input_icon"><i class="fas fa-unlock-alt"></i></span>
++                                          <input type="password" class="form-control" name="old_password" id="input_old_password" autocomplete="false" placeholder="">
++                                          <button type="button" class="btn btn-light rounded-end border px-3 toggle_button">
++                                             <i id="toggle_icon" class="fa-solid fa-eye-slash"></i>
++                                          </button>
+                                        </div>
+-                                       <div class="mb-3">
+-                                          <label for="repeat_new_password" class="form-label">Confirmar nueva contraseÃ±a <span class="text-danger">*</span></label>
+-                                          <span class="fas fa-unlock-alt icon-input"></span>
+-                                          <input type="password" class="form-control" name="repeat_new_password" id="repeat_new_password" autocomplete="false" placeholder="********">
++
++                                       <label for="input_old_password" class="form-label">Nueva contraseÃ±a <span class="text-danger">*</span></label>
++                                       <div class="input-group mb-3">
++                                          <span class="input-group-text input_icon"><i class="fas fa-unlock-alt"></i></span>
++                                          <input type="password" class="form-control toggle_password" name="password" id="input_old_password" autocomplete="false" placeholder="">
++                                          <button type="button" class="btn btn-light rounded-end border px-3 toggle_button">
++                                             <i id="toggle_icon" class="fa-solid fa-eye-slash"></i>
++                                          </button>
+                                        </div>
+-                                       <div class="row">
+-                                          <small>
+-                                             <p class="text-end text-danger"><b>*</b>Obligatorio</p>
+-                                          </small>
++
++                                       <label for="input_old_password" class="form-label">Repetir nueva contraseÃ±a<span class="text-danger">*</span></label>
++                                       <div class="input-group mb-3">
++                                          <span class="input-group-text input_icon"><i class="fas fa-unlock-alt"></i></span>
++                                          <input type="password" class="form-control" name="repeat_password" id="input_old_password" autocomplete="false" placeholder="">
+                                        </div>
+-                                       <button type="submit" id="update_password" name="submit_form" value="password" class="btn btn-primary mt-3 w-100">
++
++                                       <button type="submit" id="update_password" name="submit_form" value="password" class="btn btn-primary mt-3 w-100 submit_something">
+                                           <i class="fas fa-edit"></i> Actualizar
+                                        </button>
++
+                                     </div>
+                                  </div>
+                               </form>
+diff --git a/app/Views/web/sections/profile/user.php b/app/Views/web/sections/profile/user.php
+index f1a244c..69870b1 100644
+--- a/app/Views/web/sections/profile/user.php
++++ b/app/Views/web/sections/profile/user.php
+@@ -12,7 +12,7 @@
+   <div class="col-md-4 mb-3">
+       <label for="input_rut" class="form-label">RUT<span class="text-danger">*</span></label>
+       <i class="fa-solid fa-address-card icon-input"></i>
+-      <input type="text" class="form-control" id="input_rut" name="rut" value="<?= $user->rut; ?>" readonly>
++      <input type="text" class="form-control" id="input_rut" name="rut" value="<?= $user->rut; ?>" <?= session()->get('rol') == 'admin' ? 'readonly disabled' : '' ?>>
+   </div>
+   <div class="col-md-4 mb-3">
+       <label for="sex_select" class="form-label">Sexo</label>
+@@ -47,12 +47,12 @@
+   <div class="col-md-8 mb-3">
+       <label for="input_address" class="form-label">DirecciÃ³n<span class="text-danger">*</span></label>
+       <i class="fa-solid fa-location-dot icon-input"></i>
+-      <input type="text" class="form-control" id="input_address" name="address" aria-describedby="" value="<?= set_value('address', $user->address); ?>">
++      <input type="text" class="form-control" id="input_address" name="address" aria-describedby="" value="<?= set_value('address', old('address') ?? $user->address); ?>">
+   </div>
+   <div class="col-md-6 mb-3">
+       <label for="input_email" class="form-label">Correo electrÃ³nico<span class="text-danger">*</span></label>
+       <span class="fas fa-envelope icon-input"></span>
+-      <input type="email" class="form-control" id="input_email" name="email" aria-describedby="" value="<?= $user->email; ?>" readonly>
++      <input type="email" class="form-control" id="input_email" name="email" aria-describedby="" value="<?= $user->email; ?>" readonly disabled>
+   </div>
+   <div class="col-md-6 mb-3">
+       <label for="input_optional_email" class="form-label">Correo opcional</label>
+diff --git a/public/css/style.css b/public/css/style.css
+index 4de3636..c3257af 100644
+--- a/public/css/style.css
++++ b/public/css/style.css
+@@ -21,7 +21,7 @@
+ }
+ body{
+   background-color: #e1e1e1;
+-  font-family: 'Poppins', 'Verdana', sans-serif;
++  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+   font-weight: 300;
+   font-size: 1rem;
+ }
+@@ -53,6 +53,12 @@ h1{
+   -webkit-filter: blur(0px) brightness(70%); /* Safari 6.0 - 9.0 */
+   filter: blur(0px) brightness(70%);
+ }
++.always_show{
++  position: fixed;
++  bottom: 2rem;
++  max-width: 43%;
++  z-index: 9;
++}
+ .border{
+   border: 1px solid #ced4da !important;
+ }
+@@ -185,4 +191,115 @@ box-shadow: rgba(50, 50, 93, 0.5) 0px 13px 27px -5px, rgba(0, 0, 0, 0.3) 0px 8px
+   left: 50%;
+   position: relative;
+   transform: translate(-50%,0);
+-}
+\ No newline at end of file
++}
++#alert_toast.text-bg-success .toast-header{
++  color: white;
++  background: var(--bs-success-rgb);
++  border-bottom: 0;
++}
++#alert_toast.text-bg-danger .toast-header{
++  color: white;
++  background: var(--bs-danger-rgb);
++  border-bottom: 0;
++}
++/* input group iconos a la izquierda del input text */
++.input_icon{
++  background-color: white;
++  border-right: none;
++  color: grey;
++}
++.input_icon + input{
++  border-left: none;
++}
++/* TOPBAR */
++.topbar{
++    height:60px;
++    background:#1e293b;
++    color:white;
++    display:flex;
++    align-items:center;
++    padding:0 20px;
++}
++.toggle-btn{
++    font-size:20px;
++    cursor:pointer;
++}
++/* SIDEBAR */
++.sidebar{
++    width:230px;
++    background:#0f172a;
++    color:white;
++    transition:width .3s;
++    overflow:hidden;
++}
++.sidebar.collapsed{
++    width:70px;
++}
++
++/* MENU */
++.menu{
++    list-style:none;
++    padding:0;
++    margin:0;
++}
++.menu li{
++    display:flex;
++    align-items:center;
++    padding:15px 20px;
++    cursor:pointer;
++    width: 230px;
++}
++.menu li:hover{
++    background:#1e293b;
++}
++.menu i{
++    font-size:18px;
++    width:30px;
++}
++/* TEXTO */
++.menu span{
++    transition:opacity .2s;
++}
++.sidebar.collapsed span{
++    opacity:0;
++}
++/* CONTENT */
++.content{
++  flex:1;
++  padding-top:30px;
++  background:#f1f5f9;
++}
++.card-body-icon {
++  position: absolute;
++  z-index: 0;
++  top: -1.25rem;
++  right: -1rem;
++  opacity: 0.4;
++  font-size: 5rem;
++  -webkit-transform: rotate(15deg);
++  transform: rotate(15deg);
++}
++.circle{
++  width:40px;
++  height:40px;
++  border-radius:50%;
++  background:#0d6efd;
++  color:white;
++  font-weight:bold;
++}
++.finger-cursor{
++  cursor: pointer;
++}
++.container_admin{
++  display: flex;
++  padding: 0;
++  min-height: 100vh;
++  height: 100%;
++}
++#admin{
++  font-family: Arial, Helvetica, sans-serif !important;
++  font-size: 0.95rem !important;
++}
++#admin.pagination{
++  font-size: 0.95rem !important;
++}
+diff --git a/public/files/concursos/1.json b/public/files/concursos/1.json
+index e643ac1..faa2e4b 100644
+--- a/public/files/concursos/1.json
++++ b/public/files/concursos/1.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "1",
+   "nombre": "Emprendimiento",
+-  "total_archivos": "3",
++  "total_archivos": "4",
+   "formulario": {
+     "0": {
+       "titulo": "Datos Proyecto",
+diff --git a/public/files/concursos/2.json b/public/files/concursos/2.json
+index bc5a09e..2c79e9a 100644
+--- a/public/files/concursos/2.json
++++ b/public/files/concursos/2.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "1",
+   "nombre": "Empresa",
+-  "total_archivos": "5",
++  "total_archivos": "6",
+   "formulario": {
+     "0": {
+       "titulo": "Datos Proyecto",
+diff --git a/public/js/script.js b/public/js/script.js
+index 09d6108..78150fb 100644
+--- a/public/js/script.js
++++ b/public/js/script.js
+@@ -1,22 +1,29 @@
++const imInAdmin = false;
+ document.addEventListener('DOMContentLoaded', function() {
+-  
++
++  const imInAdmin = window.location.href.includes('admin');
++  const inLogin = window.location.href.includes('auth');
++  const hasForm = document.querySelector('form') !== null;
++
+   //TODOS los input_rut se deben formatear
+   $('#input_rut').on('input paste change', function(){
+     checkRut(this);
+   })
+ 
+-  //toggle password visibility
+-  const toggle_button = document.querySelector('#toggle_button');
+-  if(toggle_button){
+-    const password = document.querySelector('#input_password');
+-
+-    toggle_button.addEventListener('click', function (e) {
+-      // toggle the type attribute
+-      const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+-      password.setAttribute('type', type);
+-      // toggle the eye / eye slash icon
+-      toggle_button.firstChild.classList.toggle('fa-eye-slash');
+-      toggle_button.firstChild.classList.toggle('fa-eye');
++  //toggle password visibility UPDATED
++  const toggleButtons = document.querySelectorAll('.toggle_button');
++  if(toggleButtons.length){
++    toggleButtons.forEach(button => {
++      const password = button.previousElementSibling;
++      const icon = button.querySelector('i');
++
++      button.addEventListener('click', function(){
++        const type = password.type === 'password' ? 'text' : 'password';
++        password.type = type;
++
++        icon.classList.toggle('fa-eye');
++        icon.classList.toggle('fa-eye-slash');
++      });
+     });
+   }
+ 
+@@ -57,25 +64,146 @@ document.addEventListener('DOMContentLoaded', function() {
+     })
+   }
+ 
+-}); 
++  $('textarea').each(function(){
++    updateTextareaLimit( $(this) );
++  });
++
++  //funciona que guarda toda la info del fomrulario, sea textarea, input, checkbox, etc, pero si se sale, se elimina
++  const pageKey = "form_" + window.location.pathname;
++
++  document.querySelectorAll("input, textarea, select").forEach(el => {
++
++    if(imInAdmin) return; //si estoy en administrador, no guardar nada en session
++    if(!el.name) return;
++    if(el.type === "password") return;
++    if( el.type === "file") return;
++
++    const key = pageKey + "_" + el.name;
++    // restaurar valor
++    const saved = sessionStorage.getItem(key);
++
++    if (saved !== null) {
++      if (el.type === "checkbox") {
++        el.checked = saved === "true";
++      }else if (el.type === "radio") {
++        if (el.value === saved) {
++          el.checked = true;
++        }
++      }else{
++        el.value = saved;
++      }
++    }
++
++    // guardar valor
++    el.addEventListener("input", function () {
++      if (this.type === "checkbox") {
++        sessionStorage.setItem(key, this.checked);
++      }
++      else if (this.type === "radio") {
++        if (this.checked) {
++          sessionStorage.setItem(key, this.value);
++        }
++      }else {
++        sessionStorage.setItem(key, this.value);
++      }
++    });
++
++  });
++
++  //guarda la ubicacion donde estaba el usuario
++  const scroll = sessionStorage.getItem("scrollY");
++  if (scroll && hasForm && !inLogin) {
++      //window.scrollTo(0, scroll);
++  }
++
++  //funcion que elimina las variables si se sale de la ruta actual
++  const currentPage = "form_" + window.location.pathname;
++
++  if( window.location.pathname == "/lukas_v3/" ){
++    sessionStorage.clear();
++  }
++  Object.keys(sessionStorage).forEach(key => {
++    if( key.startsWith("form_") && !key.startsWith(currentPage)){ //si la key empieza con form_ y no es la pagina actual, se elimina
++      sessionStorage.removeItem(key);
++    }
++  });
++
++  //block mayus activated
++  const mayusElement = document.getElementById('activate_mayus');
++  if( mayusElement ){
++    document.addEventListener("keyup", function(e){
++      if( e.getModifierState('CapsLock')){
++        mayusElement.classList.remove('d-none');
++      }else{
++        mayusElement.classList.add('d-none');
++      }
++    });
++  }
++
++  //boton guardar siempre visible en el formulario de postulaciÃ³n
++const saveFormBtn = $('#save_form');
++const sendForm = document.getElementById('send_form');
++
++if (saveFormBtn.length && sendForm) {
++
++  const observer = new IntersectionObserver((entries) => {
++    entries.forEach(entry => {
++      if (entry.isIntersecting) {
++        saveFormBtn.removeClass('always_show');
++      } else {
++        saveFormBtn.addClass('always_show');
++      }
++    });
++  });
++
++  observer.observe(sendForm);
++}
++
++  
++  
++
++}); //end documento ready
++
++//solo guarda la ubicacion de Y si es que la pagina tiene un form
++window.addEventListener("beforeunload", () => {
++    sessionStorage.setItem("scrollY", window.scrollY);
++});
++
++
++$('textarea').on("input propertychange paste", function(){
++  updateTextareaLimit( $(this) );
++});
+  
+  
+  //cambia icono izq boton por icono carga y bloquea boton, NO AJAX
+- $('body').on('click', '.submit_something', function (event) {
++document.addEventListener('click', function (event) {
++
++  const button = event.target.closest('button[type="submit"].submit_something');
++  if (!button) return;
++
++  const form = button.closest('form');
++  if (!form) return;
++
++  // Evitar doble envÃ­o
++  if (button.dataset.submitted === "true") {
++    event.preventDefault();
++    return;
++  }
+   event.preventDefault();
+-  $(this).addClass('disabled')
+-  $(this).html(`
+-    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+-    <span class="" role="status">Cargando...</span>
+-  `).prop('disabled', true);
+-
+-  setTimeout(() => {
+-    $(this).closest('form').submit();
+-  });
+-  
++  // Marcar como enviado
++  button.dataset.submitted = "true";
++  button.classList.add('disabled');
++  button.dataset.originalHtml = button.innerHTML;
++  button.innerHTML = `
++    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
++    Cargando...
++  `;
++  // Enviar formulario correctamente incluyendo el botÃ³n presionado
++  setTimeout(() => { form.requestSubmit(button); }, 0);
+ });
+ 
+ 
++
+ //cambia automaticamente el rut, prohibiendo todos los caracteres excepto numeros y k, y formatea con puntos y guion
+ function checkRut(rut) {
+   var valor = rut.value.replace('.','');
+@@ -98,4 +226,80 @@ function checkRut(rut) {
+   rut.setCustomValidity('');
+ }
+ 
++//limita la cantidad de caracteres en los textarea
++function updateTextareaLimit(textarea){
++  var limit = textarea.data("limit");
++  var text = textarea.val();
++
++  if( text.length > limit ){
++    text = text.substring(0,limit);
++    text.val(text);
++  }
++  
++  var remainingChars = limit - text.length;
++
++  textarea.prev('label').children('span').text(remainingChars);
++}
++
++
++//modal with data transfer
++const Modal = document.getElementById('alert_modal');
++if (Modal) {
++  Modal.addEventListener('show.bs.modal', event => {
++    // Button that triggered the modal
++    const button = event.relatedTarget
++    if( !button ) return;
++
++    const message = button.getAttribute('data-bs-message');
++    const link = button.getAttribute('data-bs-link');
++    const type = button.getAttribute('data-bs-type');
++
++    const modalBody = Modal.querySelector('.modal-body');
++    const modalLink = Modal.querySelector('.modal-link');
++    const modalForm = Modal.querySelector('.modal-form');
++    const modalHeader = Modal.querySelector('.modal-header');
++    const modalFooter = Modal.querySelector('.modal-footer');
++
++    modalLink?.classList.add('d-none');
++    modalForm?.classList.add('d-none');
++    modalFooter?.classList.remove('d-none');
++    modalHeader?.classList.remove('text-bg-danger', 'text-bg-success');
++
++    if( modalBody ){
++      modalBody.textContent = message;
++    }
++    if( type == "form" ){
++      modalForm.classList.remove('d-none');
++      modalForm.setAttribute('action', link);
++    }else{
++      modalLink.classList.remove('d-none');
++      modalLink.setAttribute('href', link);
++    }
++  })
++}
++
++
++//muestra popup con mensaje de exito o error desde 
++function showInfoModal(type, message){
++    let modalElement = document.getElementById('alert_modal');
++    const modalHeader = modalElement.querySelector('.modal-header');
++    const modalBody = modalElement.querySelector('.modal-body');
++    const modalFooter = modalElement.querySelector('.modal-footer');
++
++    modalHeader.classList.remove('text-bg-success', 'text-bg-danger');
++
++    if (type === 'success') {
++      modalHeader.classList.add('text-bg-success');
++      modalElement.classList.add('text-center');
++    } else if (type === 'error') {
++      modalHeader.classList.add('text-bg-danger');
++      modalElement.classList.add('text-center');
++    }
++
++    modalBody.innerHTML = message;
++
++    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
++    modal.show();
++}
++
+ 

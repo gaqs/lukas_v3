@@ -42,7 +42,7 @@
           <a class="nav-link <?= ($uri->getSegment(1) == 'nosotros' ? 'active' : null) ?>"  href="<?= base_url('#ayuda'); ?>">Ayuda</a>
         </li>
 
-        <?php if( session()->get('loggedIn') && session()->get('role') == 'user' ):?>
+        <?php if( session()->get('loggedIn') ):?>
 
           <li class="nav-item dropdown nav_register">
             <a class="nav-link dropdown-toggle fw-boldest text-white" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -50,7 +50,14 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDropdown">
               <li><a class="dropdown-item" href="<?= base_url('profile'); ?>">Perfil</a></li>
-              <li><a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#logout_modal" style="cursor: pointer;">Cerrar sesión</a></li>
+              <?php if( session()->get('role') == 'admin'): ?>
+                <li><a class="dropdown-item" href="<?= base_url('admin'); ?>">Administración</a></li>
+              <?php endif; ?>
+              <li>
+                <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#alert_modal" data-bs-type="alert" data-bs-message="¿Está seguro que desea cerrar su sesión actual?" data-bs-link="<?= base_url('auth/logout'); ?>" style="cursor: pointer;">
+                  Cerrar sesión
+                </a>
+              </li>
             </ul>
           </li>
 
@@ -73,23 +80,3 @@
     </div>
   </div>
 </nav>
-
-<!-- Modal confirmacion de cierre de sesion -->
-<div class="modal fade" id="logout_modal" tabindex="-1" aria-labelledby="logout_modal_label" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="logout_modal_label">Logout</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close" name="button"></button>
-      </div>
-      <div class="modal-body">
-        ¿Está seguro que desea cerrar su sesión actual?
-      </div>
-      <div class="modal-footer">
-        <a href="<?= base_url('auth/logout'); ?>">
-          <button type="button" class="btn btn-primary" name="button"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</button>
-        </a>
-      </div>
-    </div>
-  </div>
-</div>

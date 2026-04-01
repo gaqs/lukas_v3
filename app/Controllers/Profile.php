@@ -45,7 +45,7 @@ class Profile extends ResourceController
         //banco del usuario logeado
         $data['bank'] = $this->userBankModel->where('user_id', session()->get('id'))->asObject()->first();
         //encuestas del usuario logeado
-        $data['surveys'] = $this->userSurveyModel->getSurveysByUserId( session()->get('id') );
+        $data['user_surveys'] = $this->userSurveyModel->getSurveysByUserId( session()->get('id') );
         
         return view('web/sections/profile/index', $data);
     }
@@ -127,9 +127,9 @@ class Profile extends ResourceController
         $update_db = $this->userProfileModel->save($data);
 
         if($update_db){
-            return redirect()->back()->with('success', 'Perfil actualizado correctamente');
+            return redirect()->back()->with('success_user', 'Perfil actualizado correctamente');
         }else{
-            return redirect()->back()->withInput()->with('error', 'Error al actualizar el perfil');
+            return redirect()->back()->withInput()->with('error_user', 'Error al actualizar el perfil');
         }
     }
 
@@ -150,9 +150,10 @@ class Profile extends ResourceController
         $update_db = $this->userProfileModel->save($data);
 
         if($update_db){
-            return redirect()->to('/profile')->with('success', 'Contraseña actualizada correctamente');
+            session()->regenerate(true);
+            return redirect()->to('auth/login')->with('success_password', 'Contraseña actualizada exitosamente. Por favor inicie sesión con su nueva contraseña.');
         }else{
-            return redirect()->back()->withInput()->with('error', 'Error al actualizar la contraseña');
+            return redirect()->back()->withInput()->with('error_password', 'Error al actualizar la contraseña');
         }
     }
 
@@ -179,9 +180,9 @@ class Profile extends ResourceController
         $update_db = $this->userBankModel->save($data);
 
         if($update_db){
-            return redirect()->to('/profile')->with('success', 'Banco actualizado correctamente');
+            return redirect()->to('profile')->with('success_bank', 'Datos bancarios actualizados correctamente');
         }else{
-            return redirect()->back()->withInput()->with('error', 'Error al actualizar el banco');
+            return redirect()->back()->withInput()->with('error_bank', 'Error al actualizar datos bancarios');
         }
 
     }   

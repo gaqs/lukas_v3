@@ -12,7 +12,7 @@
   <div class="col-md-4 mb-3">
       <label for="input_rut" class="form-label">RUT<span class="text-danger">*</span></label>
       <i class="fa-solid fa-address-card icon-input"></i>
-      <input type="text" class="form-control" id="input_rut" name="rut" value="<?= $user->rut; ?>" readonly>
+      <input type="text" class="form-control" id="input_rut" name="rut" value="<?= $user->rut; ?>" <?= session()->get('rol') == 'admin' ? 'readonly disabled' : '' ?>>
   </div>
   <div class="col-md-4 mb-3">
       <label for="sex_select" class="form-label">Sexo</label>
@@ -47,12 +47,12 @@
   <div class="col-md-8 mb-3">
       <label for="input_address" class="form-label">Dirección<span class="text-danger">*</span></label>
       <i class="fa-solid fa-location-dot icon-input"></i>
-      <input type="text" class="form-control" id="input_address" name="address" aria-describedby="" value="<?= set_value('address', $user->address); ?>">
+      <input type="text" class="form-control" id="input_address" name="address" aria-describedby="" value="<?= set_value('address', old('address') ?? $user->address); ?>">
   </div>
   <div class="col-md-6 mb-3">
       <label for="input_email" class="form-label">Correo electrónico<span class="text-danger">*</span></label>
       <span class="fas fa-envelope icon-input"></span>
-      <input type="email" class="form-control" id="input_email" name="email" aria-describedby="" value="<?= $user->email; ?>" readonly>
+      <input type="email" class="form-control" id="input_email" name="email" aria-describedby="" value="<?= $user->email; ?>" readonly disabled>
   </div>
   <div class="col-md-6 mb-3">
       <label for="input_optional_email" class="form-label">Correo opcional</label>

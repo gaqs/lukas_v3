@@ -42,8 +42,7 @@
     <link rel="stylesheet" type="text/css" href="<?= base_url('dist/fontawesome-free-7.1.0/css/all.css?v=0.1');?>">
     <link rel="stylesheet" type="text/css" href="<?= base_url('dist/animate.css-4.1.1/animate.css');?>">
     <link rel="stylesheet" type="text/css" href="<?= base_url('dist/hover-2.3.1/css/hover.css');?>">
-    <link rel="stylesheet" type="text/css" href="<?= base_url('css/dashboard.css');?>">
-    <link rel="stylesheet" type="text/css" href="<?= base_url('css/style.css?v=0.09');?>">
+    <link rel="stylesheet" type="text/css" href="<?= base_url('css/style.css?v=0.17');?>">
 
     <!-- Scripts -->
     <script type="text/javascript" src="<?= base_url('js/jquery-4.0.0.min.js'); ?>"></script>
@@ -63,40 +62,17 @@
   </body>
 
   <script type="text/javascript" src="<?= base_url('dist/bootstrap-5.3.8/js/bootstrap.bundle.js'); ?>"></script>
-  <script type="text/javascript" src="<?= base_url('js/script.js?v=0.09'); ?>"></script>
-  <script type="module">
-      //Trigger de los Toast
-    const toastElList = document.querySelectorAll('.toast')
-    const option = [];
-    const toastList = [...toastElList].map(toastEl => new bootstrap.Toast(toastEl, option))
-
-    //muestra popup con mensaje de exito o error desde 
-    function showInfoToast(type, message){
-      var toastEl = document.getElementById('alert_toast');
-      const header = toastEl.querySelector('.toast-header');
-      const body = toastEl.querySelector('.toast-body');
-
-      toastEl.classList.remove('text-white', 'bg-success', 'bg-danger');
-      header.classList.remove('text-white', 'bg-success', 'bg-danger');
-
-      if (type === 'success') {
-        toastEl.classList.add('text-bg-success');
-      } else if (type === 'error') {
-        toastEl.classList.add('text-bg-danger');
-      }
-      body.innerHTML = message;
-      const toast = bootstrap.Toast.getOrCreateInstance(toastEl);
-      toast.show();
-    }
-
-      //mensajes de error y exito en popup
+  <script type="text/javascript" src="<?= base_url('js/script.js?v=0.28'); ?>"></script>
+  <script type="module"src="<?= base_url('js/modules.js?v=0.19'); ?>"></script>
+  <script>
+    //mensajes de error y exito en popup
     var success = '<?= session()->get('yeah') ?>';
     var failure = '<?= session()->get('ohfuck') ?>';
     if (success != '') {
-      showInfoToast('success',success);
+        showInfoModal('success',success);
     }
     if (failure != '') {
-      showInfoToast('error',failure);
+        showInfoModal('error',failure);
     }
   </script>
 </html>

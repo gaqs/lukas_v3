@@ -22,7 +22,7 @@
             <small>
               <b>Correo correctamente validado</b>. Complete el siguiente formulario para finalizar su registro. Todos los campos marcados con * son obligatorios.
             </small>
-            <form class="mt-3" action="<?= base_url('register/create');?>" method="post">
+            <form class="mt-3" action="<?= base_url('auth/register/create');?>" method="post">
               <?= csrf_field() ?>
               <div class="row">
                 <input type="hidden" name="user_email_id" value="<?= $user_email_id ?? set_value('user_email_id'); ?>">

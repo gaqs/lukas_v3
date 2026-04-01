@@ -269,7 +269,7 @@
         <div class="col-md-6">
           <h1 class="display-4 passion-one-font fw-bold lh-1 mb-3">Necesitas<br>ayuda?</h1>
           <p>Puede acercarse a nuestras oficinas ubicadas en:<br><b>Avda. Pdte. Ibáñez 600, 2do piso - Edificio Consistorial II</b>.<br><br>Comunicarse via correo electrónico a:<br> <b>lukasparaemprender@puertomontt.cl</b><br><b>lukasparaemprender@gmail.com</b><br><br>o directamente haciendo click en en botón a continuación.</p>
-          <a class="btn btn-light text-primary mb-3" href="<?= base_url('home/help'); ?>"><i class="fa-solid fa-circle-question"></i> Contactar soporte</a>
+          <a class="btn btn-light text-primary mb-3" href="<?= base_url('contact'); ?>"><i class="fa-solid fa-circle-question"></i> Contactar soporte</a>
         </div>
         <div class="col-md-6">
           <div class="accordion accordion-flush" id="accordionFlushExample">

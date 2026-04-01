@@ -67,7 +67,6 @@ class Validation extends BaseConfig
                 'max_length[254]',
             ],
         ],
-        //RUT 55555555-5
         'rut' => [
             'label' => 'RUT',
             'rules' => [
@@ -171,7 +170,6 @@ class Validation extends BaseConfig
                 'max_length[254]',
             ],
         ],
-        /*
         'rut' => [
             'label' => 'RUT',
             'rules' => [
@@ -180,18 +178,16 @@ class Validation extends BaseConfig
                 'min_length[3]',
                 'regex_match[^0*(\d{1,3}(\.?\d{3})*)\-?([\dkK])$]',
                 'validate_rut[user_profile.rut]',
-                'is_unique[user_profile.rut]',
             ],
             'errors' => [
                 'validate_rut' => 'RUT ingresado contiene errores.'
             ],
         ],
-        */
         'phone' => [
             'label' => 'teléfono',
             'rules' => [
-                'required',
                 'max_length[8]',
+                'permit_empty'
             ],
         ],
         'address' => [
@@ -199,6 +195,7 @@ class Validation extends BaseConfig
             'rules' => [
                 'permit_empty',
                 'max_length[255]',
+                'permit_empty'
             ],
         ],
         /* email ya validado y bloqueado en perfil
@@ -260,7 +257,31 @@ class Validation extends BaseConfig
             'label' => 'numero de cuenta',
             'rules' => 'permit_empty'
         ]
-
+    ];
+    // --------------------------------------------------------------------
+    // Rules of update bank
+    // --------------------------------------------------------------------
+    public $contact_rules = [
+        'name'    => [
+            'label' => 'nombre',
+            'rules' => 'required|min_length[6]',
+        ], 
+        'phone'   => [
+            'label' => 'teléfono',
+            'rules' => 'permit_empty',
+        ], 
+        'email'   => [
+            'label' => 'correo electrónico',
+            'rules' => 'required|min_length[6]|valid_email',
+        ],   
+        'subject' => [
+            'label' => 'asunto',
+            'rules' => 'required|min_length[6]|max_length[100]',
+        ],
+        'message' => [
+            'label' => 'mensaje',
+            'rules' => 'required|min_length[10]|max_length[500]',
+        ],
     ];
     
 

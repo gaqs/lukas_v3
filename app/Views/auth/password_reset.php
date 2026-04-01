@@ -23,7 +23,7 @@
                     <input class="form-control" id="input_token" type="hidden" name="token" value="<?= $token ?? set_value('token'); ?>">
                     <div class="form-floating input-group mb-3">
                         <input class="form-control" id="input_password" name="password" type="password" placeholder="*************" />
-                        <button class="btn btn-light rounded-end border px-3" id="toggle_button" type="button"><i id="toggle_icon" class="fa-solid fa-eye-slash"></i></button>
+                        <button class="btn btn-light rounded-end border px-3 toggle_button" type="button"><i id="toggle_icon" class="fa-solid fa-eye-slash"></i></button>
                         <label for="input_password" style="z-index:9;">Contraseña</label>
                     </div>
                       <div class="form-floating mb-3">

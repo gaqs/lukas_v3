@@ -10,15 +10,17 @@ class UserSurveyModel extends Model
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
-    protected $useSoftDeletes   = false;
+    protected $useSoftDeletes   = true;
     protected $protectFields    = true;
     protected $allowedFields    = [
         'user_id',
         'surveys_id',
         'results_id',
         'result_information',
+        'confirmation_email',
         'created_at',
         'updated_at',
+        'deleted_at',
     ];
 
     protected bool $allowEmptyInserts = false;
@@ -68,10 +70,39 @@ class UserSurveyModel extends Model
                             ->join('surveys s',             's.id = us.surveys_id', 'left')
                             ->join('user_profile u',        'u.id = us.user_id', 'left')
                             ->join('results_category rc',   'us.results_id = rc.id', 'left')
-                            ->where('us.user_id', $user_id )
-                            ->where('us.deleted_at', null)
+                            ->where('us.user_id', $user_id ) // ->where('us.deleted_at', null)
                             ->get()
-                            ->getResult();
+                            ->getResult();                  
+        return $surveys;
+    }
+
+    //recupera todas las postulaciones con datos basicos del usuario (muestra todos los usuarios, incluso los softdeleted)
+    public function getAllPostulation($category_id = null)
+    {
+        $builder = $this->db->table('users_surveys us');
+        $builder->select("us.id,
+                        u.id as user_id,
+                        u.name,
+                        u.lastname,
+                        u.rut,
+                        s.name as category_name,
+                        us.surveys_id,
+                        us.results_id,
+                        CASE 
+                            WHEN us.results_id = 1 THEN 'Guardado'
+                            WHEN us.results_id = 2 THEN 'Enviado'
+                            WHEN us.results_id = 3 THEN 'Eliminado'
+                        END as result_status,
+                        us.updated_at")
+                    ->join('user_profile u',    'u.id = us.user_id', 'left')
+                    ->join('surveys s',         's.id = us.surveys_id', 'left');
+
+        if( !empty($category_id) ){
+            $builder->where('us.surveys_id', $category_id);
+        }
+
+        $surveys = $builder->get()->getResultObject();
+        
         return $surveys;
     }
 }

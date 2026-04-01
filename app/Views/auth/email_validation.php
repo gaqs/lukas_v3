@@ -13,7 +13,7 @@
                   </div>
                </div>
                <div class="card-body pb-5">
-                  <div class="row">
+                  <div class="row mb-2">
                      <?php if (!isset($pv_user)): ?>
                      <!-- Prevalidation email form -->
                      <div id="prevalidation-form" class="col-md-12">
@@ -28,7 +28,7 @@
                                  <input class="form-control" id="input_email" type="email" name="email" value="<?= set_value('email'); ?>" placeholder="" />
                                  <label for="input_email">Correo electrónico*</label>
                               </div>
-                              <button type="submit" class="btn btn-primary py-3">
+                              <button type="submit" class="btn btn-primary py-3 submit_something">
                               Validar correo
                               </button>
                            </div>

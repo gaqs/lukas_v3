@@ -33,7 +33,7 @@
                               <tr>
                                 <td>
                                   <b>Codigo de verificación:</b>
-                                  <h1>263589</h1>
+                                  <h1><?= $code ?></h1>
                                 </td>
                               </tr>
                             </tbody>

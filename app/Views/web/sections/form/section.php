@@ -19,7 +19,8 @@
         'cuestionario' => $seccion->cuestionario,
         'answers' => $answers,
         'file_list' => $file_list,
-        'survey_id' => $survey_id
+        'survey_id' => $survey_id,
+        'user_id' => $user_id,
       ]);
     }
 
@@ -27,7 +28,8 @@
       echo view('web/sections/form/partials/archivos', [
         'archivos' => $seccion->archivos,
         'file_list' => $file_list,
-        'survey_id' => $survey_id
+        'survey_id' => $survey_id,
+        'user_id' => $user_id,
       ]);
     }
     ?>

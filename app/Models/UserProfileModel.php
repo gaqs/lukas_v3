@@ -10,7 +10,7 @@ class UserProfileModel extends Model
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
-    protected $useSoftDeletes   = false;
+    protected $useSoftDeletes   = true;
     protected $protectFields    = true;
     protected $allowedFields    = [
         'user_email_id',
@@ -75,6 +75,16 @@ class UserProfileModel extends Model
                     ->where('user_profile.id', $id)
                     ->asObject()
                     ->first();
+        return $user;
+        
+    }
+
+    public function getAllUsers()
+    {
+        $user = $this->select('user_profile.*, uev.email')
+                    ->join('user_email_verifications uev', 'uev.id = user_profile.user_email_id')
+                    ->asObject()
+                    ->findAll();
         return $user;
         
     }

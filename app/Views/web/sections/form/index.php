@@ -37,7 +37,7 @@ $formulario = (array) $json->formulario;
     <form action="<?= isset($user_survey_id) ? base_url('form/update/'.$user_survey_id) : base_url('form/create')   ?>" method="POST" enctype="multipart/form-data" autocomplete="off">
       
       <?= csrf_field() ?>
-
+ 
       <input type="hidden" name="survey_id" value="<?= set_value('survey_id', $survey_id); ?>">
 
       <div class="row">
@@ -48,7 +48,9 @@ $formulario = (array) $json->formulario;
           <div class="card-body">
             <?php showFlashMessage('user'); ?>
             <?php showFlashMessage('bank'); ?>
+            <!-- Datos basicos del usuario desde perfil -->
             <?= view('web/sections/profile/user') ?>
+            <!-- Datos basicos del banco desde perfil -->
             <?= view('web/sections/profile/bank') ?>
             <small>
               <p class="text-end text-danger"><b>*</b>Obligatorio</p>
@@ -68,7 +70,8 @@ $formulario = (array) $json->formulario;
               'seccion' => $seccion,
               'answers' => $answers ?? '',
               'file_list' => $files ?? '',
-              'survey_id' => $survey_id
+              'survey_id' => $survey_id,
+              'user_id' => $user_id,
             ]);
           }
           ?>
@@ -79,12 +82,12 @@ $formulario = (array) $json->formulario;
 
       <div class="row">
         <div class="col-6 mt-4 ps-0">
-          <button type="submit" id="save_form" name="submit_button" class="btn btn-success btn-lg w-100 submit_something always_show" value="save">
+          <button type="submit" id="save_form" name="form_button" class="btn btn-success btn-lg w-100 submit_something always_show" value="save">
             <i class="fa-solid fa-floppy-disk"></i> Guardar
           </button>
         </div>
-        <div class="col-6 d-flex align-items-center mt-4 pe-0">
-          <button type="submit" id="send_form" name="submit_button" class="btn btn-primary btn-lg w-100 submit_something" value="send">
+        <div class="col-6 mt-4 pe-0">
+          <button type="submit" id="send_form" name="form_button" class="btn btn-primary btn-lg w-100 submit_something" value="send">
             <i class="fa-solid fa-paper-plane"></i> Enviar
           </button>
         </div>
@@ -95,5 +98,6 @@ $formulario = (array) $json->formulario;
 
   </div>
 </section>
+
 
 <?= $this->endSection() ?>

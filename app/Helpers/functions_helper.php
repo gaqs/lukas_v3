@@ -121,33 +121,40 @@ function reorderAnswersPerQuestion($query)
   return $order;
 }
 
+function manageFiles_v2($section, $files, $type, $directory)
+{
+  if(!is_dir($directory)){
+    mkdir($directory, 0777, true);
+  }
 
-function manageFiles($formSection, $filesArray, $keyName, $directoryPath) { //keyName = nombre del campo en el formulario (comp, file o video)
-    $files = $filesArray[$keyName];
-    $errors = [];
-    foreach ($files as $index => $file) {
-        if ($file->getSize() != 0) {
-            // Remove existing files with the same naming pattern
-            array_map('unlink', glob($directoryPath . $formSection . '_' . $index . '_' . $keyName . '.*'));
+  foreach ($files as $index => $file) {
+    if( !$file->isValid() || $file->getSize() == 0 ){
+      continue;
+    }
+    $realIndex = $file->getName() ? $index : $index;
+    $extension = $file->getClientExtension();
+    $newName = "{$section}_{$realIndex}_{$type}.{$extension}"; // Format: [section]_[file number]_[comp, file or video].[extension]
 
-            $originalName = $file->getName();
-            $extension = pathinfo($originalName, PATHINFO_EXTENSION);
-            $newName = $formSection . '_' . $index . '_' . $keyName . '.' . $extension; // Format: [section]_[file number]_[comp, file or video].[extension]
-
-            try {
-                //var_dump('debug', 'Moving file to: ' . $directoryPath . $newName);
-                $file->move($directoryPath, $newName);
-            } catch (\Throwable $th) {
-                $errors[] = $th->getMessage();
-            }
-        }
+    //elimina el archivo anterior de la misma pregunta
+    $exiting = glob($directory . "{$section}_{$index}_{$type}.*");
+    foreach ($exiting as $old) {
+      unlink($old);
     }
 
-    return empty($errors);
+    try{
+      $file->move($directory, $newName, true);
+    }catch( \Throwable $e){
+      return false;
+    }
+  }
+
+  return true;
+
 }
 
-//cuenta la cantidad de archivos requeridos por formulario
-function countUploadedFiles(string $survey_id, string $user_id): array
+
+//cuenta la cantidad de archivos subidos por usuarios/form
+function uploadedFiles(string $survey_id, string $user_id): array
 {
     $userfiles_dir = ROOTPATH . 'public/uploads/usuarios/' . $user_id . '/' . $survey_id . '/';
     
@@ -157,6 +164,7 @@ function countUploadedFiles(string $survey_id, string $user_id): array
     return array_filter(scandir($userfiles_dir), function ($file) use ($userfiles_dir) {
         return $file !== '.' 
             && $file !== '..' 
+            && $file !== 'index.html'
             && is_file($userfiles_dir . $file);
     });
 }

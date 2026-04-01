@@ -32,28 +32,6 @@ class Form extends ResourceController
     }
 
     /**
-     * Return an array of resource objects, themselves in array format.
-     *
-     * @return ResponseInterface
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Return the properties of a resource object.
-     *
-     * @param int|string|null $id
-     *
-     * @return ResponseInterface
-     */
-    public function show($id = null)
-    {
-        //
-    }
-
-    /**
      * Return a new resource object, with default properties.
      *
      * @return ResponseInterface
@@ -63,8 +41,31 @@ class Form extends ResourceController
         $user_id = session()->get('id');
         $survey_id = $this->request->getGet('survey_id');
 
+        if( empty($survey_id) ){
+            return redirect()->back()->with('ohfuck', 'No es posible ingresar a este formulario sin el identificador');
+        }
+
         $questions_dir = ROOTPATH.'public/files/concursos/'; //carpeta file para archivos internos
         $questions = file_get_contents( $questions_dir . $survey_id.'.json'); //preguntas dependiendo de la categoria
+
+        //Verificar si ya respondio esta categoria (solo se puede una categoria por RUT, o user_survey_id)
+        $exiting = $this->userSurveysModel->where('user_id', $user_id)
+                                          ->withDeleted()
+                                          ->asObject()
+                                          ->findAll();
+        foreach ($exiting as $survey) {
+            if( $survey->results_id == 2 ){
+                return redirect()->to('/')->with('yeah', 'Ya tienes una postulación activa y enviada.');
+            }
+
+            if( $survey->results_id == 1 ){
+                return redirect()->to( base_url('form/edit/'.$survey->id.'?survey_id='.$survey_id) );
+            }
+
+            if( $survey->results_id == 3 && $survey->surveys_id == $survey_id ){
+                return redirect()->to('/')->with('ohfuck', 'No puedes volver a crear este formulario.');
+            }
+        }
 
         //datos basicos del usuario (siempre presentes)
         $user = $this->userProfileModel->getUser( $user_id );
@@ -77,7 +78,6 @@ class Form extends ResourceController
             'user' => $user,
             'bank' => $bank
         ];
-
         //primera vez llenando el formulario, no hay respuestas ni archivos subidos
         $data['answers'] = [];
         $data['files'] = [];
@@ -113,6 +113,10 @@ class Form extends ResourceController
         $user_id = session()->get('id');
         $survey_id = $this->request->getGet('survey_id');
         $user_survey_id = $id;
+
+        if( empty($survey_id) ){
+            return redirect()->back()->with('ohfuck', 'No es posible ingresar a este formulario sin el identificador');
+        }
 
         $data['answers'] = [];
         $data['files'] = [];
@@ -201,14 +205,57 @@ class Form extends ResourceController
      */
     public function delete($id = null)
     {
-        //
+        $user_survey_id = $id;
+        //eliminar archivos asociados al formulario
+        $query = $this->userSurveysModel->select('surveys_id')
+                                        ->where('id', $id)
+                                        ->asObject()
+                                        ->first();
+        $files_path = ROOTPATH . "public/uploads/usuarios/".session()->get('id')."/".$query->surveys_id."/";
+        //si directorio existe, elimina recursivamente los archivos y al final la carpeta
+        if( is_dir($files_path) ){
+            $files = array_diff( scandir($files_path), array('.', '..') );
+            foreach ($files as $file) {
+                unlink($files_path . $file);
+            }
+            rmdir($files_path);
+        }
+        //softdelete en user_surveys y survey_answers
+        $data = [
+            'id' => $user_survey_id,
+            'results_id' => 3
+        ];
+        $this->userSurveysModel->save($data);
+        $this->userSurveysModel->delete($user_survey_id); //with softdelete
+
+        //$this->surveyAnswersModel->where('users_surveys_id', $user_survey_id)
+        //                         ->delete(); //es necesario softdelete las respuestas? siendo que user_survey se encuentra eliminado?
+
+        return redirect()->to( base_url('profile') )->with('yeah', 'Postulación <b>eliminada</b> correctamente.');
+    }
+
+    //delete the file of the user if belong to him
+    public function delete_file()
+    {
+        $survey_id = $this->request->getGet('survey_id');
+        $file_name = $this->request->getGet('file_name');
+        $user_id = $this->request->getGet('user_id');
+
+        $files_directory  = ROOTPATH . 'public/uploads/usuarios/'.$user_id.'/'.$survey_id .'/';
+
+        if( !$user_id || empty($files_directory) ){
+            return redirect()->back()->with('ohfuck', 'No es posible eliminar este archivo.');
+        }
+
+        array_map('unlink', glob( $files_directory . $file_name )); 
+
+        return redirect()->back()->with('yeah', 'Archivo eliminado correctamente');
     }
 
 
 
     public function saveForm($request, $files, $user_id, $user_survey_id)
     {
-        dd($request);
         $questions_dir = ROOTPATH.'public/files/concursos/';
         $questions_json = file_get_contents($questions_dir . $request['survey_id'] . '.json');
         $questions = json_decode($questions_json, true);
@@ -218,6 +265,7 @@ class Form extends ResourceController
             'id'                => $user_id,
             'name'              => $request['name'],
             'lastname'          => $request['lastname'],
+            'rut'               => $request['rut'],
             'sex'               => $request['sex'],
             'birthday'          => $request['birthday'],
             'phone'             => $request['phone'],
@@ -250,11 +298,16 @@ class Form extends ResourceController
         //3.- guardar asociacion de usuario a formulario o verificar si ya existe
         if( empty($user_survey_id) ){
             $this->userSurveysModel->insert([
-                'user_id' => session()->get('id'),
+                'user_id' => $user_id,
                 'surveys_id' => $request['survey_id'],
                 'results_id' => 1,
             ]);
             $user_survey_id = $this->userSurveysModel->getInsertID(); //se recupera la id del insert
+        }else{
+            //actualizar fecha del ultimo cambio
+            $this->userSurveysModel->set('updated_at', date('Y-m-d H:i:s'))
+                                    ->where('id', $user_survey_id)
+                                    ->update();
         }
 
         //4.- guardar o actualizar respuestas
@@ -282,37 +335,38 @@ class Form extends ResourceController
         }
 
         //5.- manejo archivos 
-        $files_directory  = ROOTPATH . 'public/uploads/usuarios/'.$user_id.'/'. $request['survey_id'] . '/'; //public/files/usuarios/12345678-0/1/
-
+        $sections = [ 'comp' => 1, 'file' => 2]; //archivos complementarios y archivos obligatorios
+        $files_directory  = ROOTPATH . 'public/uploads/usuarios/'.$user_id.'/'. $request['survey_id'] . '/'; //public/files/usuarios/[user_id (n)]/[survey_id (1 ó 2)]
         if( $files ){
-            $aux = 1;
-            foreach ($files as $key => $value) {
-                $upload_files = manageFiles($aux, $files, $key, $files_directory);
-                $aux ++;
+            foreach ($files as $type => $fileGroup) {
+                if( !isset($sections[$type]) ){
+                    continue;
+                }
+                $upload_files = manageFiles_v2($sections[$type], $fileGroup, $type, $files_directory);
 
-                if($upload_files == false){
+                if(!$upload_files){
                     return redirect()->back()->withInput()->with('error_files', 'No fue posible subir el archivo');
                 }
             }
         }
 
         //6.- Verificar si se guarda o se envía. De enviarse debe tener todos los archivos y respuestas.
-        $button = $request['submit_button']; 
+        $button = $request['form_button']; 
 
         if( $button == 'send' ){
 
             $answers_filled = allAnswersFilled($answers);
 
             if( !$answers_filled ){
-                return redirect()->back()->withInput()->with('error_answers', "No ha respondido todas las preguntas del formulario.");
+                return redirect()->back()->withInput()->with('ohfuck', "No ha respondido todas las preguntas del formulario.");
             }
 
             $required_files = $questions['total_archivos'] ?? 0;
-            $uploaded_files = countUploadedFiles($request['survey_id'], $user_id);
+            $uploaded_files = uploadedFiles($request['survey_id'], $user_id);
 
             if( count($uploaded_files) < $required_files ){
                 $faltantes = $required_files - count($uploaded_files);
-                return redirect()->back()->withInput()->with('error_files', "Faltan {$faltantes} archivo(s) por subir.");
+                return redirect()->back()->withInput()->with('ohfuck', "Faltan {$faltantes} archivo(s) por subir.");
             }
         
             $data = [
@@ -329,20 +383,17 @@ class Form extends ResourceController
               'link'        => base_url(),
             ];
             //correo envio postulacion
-            $message = view('emails/sended', $emailData);
+            $message = view('email/confirm_postulation', $emailData);
             $send = sendEmail(session()->get('email'), null, 'Postulación confirmada Lukas para Emprender 2026', $message, null);
 
             if( $send ){
-                return redirect()->to( base_url() )->with('yeah', '<b>POSTULACIÓN ENVIADA CORRECTAMENTE</b>.<br>Se ha enviado un correo con la confirmación de su postulación.');
+                return redirect()->to( base_url() )->with('yeah', 'POSTULACIÓN ENVIADA CORRECTAMENTE.<br>Se ha enviado un correo con la confirmación de su postulación.');
             }else{
-                return redirect()->to( base_url() )->with('yeah', '<b>POSTULACIÓN ENVIADA CORRECTAMENTE</b>.<br>No se logró enviar el correo de confirmación de su postulación.');
+                return redirect()->to( base_url() )->with('yeah', 'POSTULACIÓN ENVIADA CORRECTAMENTE.<br>No se logró enviar el correo de confirmación de su postulación.');
             }
-        }else{
-
-            return redirect()->to( base_url() )->with('yeah', 'FORMULARIO GUARDADO CORRECTAMENTE.<br><b>Postulación aún no enviada</b>');
-
         }
 
+        return redirect()->to( base_url('form/edit/'.$user_survey_id.'?survey_id='.$request['survey_id'] ) )->with('yeah', 'FORMULARIO GUARDADO CORRECTAMENTE.<br>Postulación aún no enviada');
 
     }
 }

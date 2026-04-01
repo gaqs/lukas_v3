@@ -37,6 +37,11 @@ class UserSurvey extends Migration
                 'type' => 'TEXT',
                 'null' => false,
             ],
+            'confirmation_email' => [
+                'type' => 'ENUM',
+                'constraint' => ['0', '1'],
+                'default' => '0',
+            ],
             'created_at' => [
                 'type' => 'DATETIME',
                 'null' => false,

@@ -1,0 +1,1209 @@
+diff --git a/.gitignore b/.gitignore
+index 87e86b9..a4fcc55 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -124,3 +124,7 @@ _modules/*
+ 
+ /results/
+ /phpunit*.xml
++
++####################
++public/uploads/*
++public/files/*
+diff --git a/README.md b/README.md
+index 45f98af..df65c88 100644
+--- a/README.md
++++ b/README.md
+@@ -1,69 +1,38 @@
+-# CodeIgniter 4 Application Starter
++# Plataforma de PostulaciÃ³n â€“ Lukas para Emprender
+ 
+-## What is CodeIgniter?
++Plataforma web destinada a la **gestiÃ³n de postulaciones a un fondo concursable de financiamiento no reembolsable**, orientado a fortalecer emprendimientos, negocios y microempresas, permitiendo aumentar su productividad y/o mejorar la calidad de sus productos y servicios.
+ 
+-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
+-More information can be found at the [official site](https://codeigniter.com).
++El fondo **no corresponde a un crÃ©dito**, por lo que los recursos adjudicados **no deben ser devueltos**, pero **sÃ­ deben ser rendidos en un 100%**, conforme a los procedimientos y normativas establecidas por el programa.
+ 
+-This repository holds a composer-installable app starter.
+-It has been built from the
+-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+ 
+-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
++## ðŸ“Œ DescripciÃ³n General
+ 
+-You can read the [user guide](https://codeigniter.com/user_guide/)
+-corresponding to the latest version of the framework.
++**Lukas para Emprender** es un fondo concursable al que pueden postular:
+ 
+-## Installation & updates
++- Personas Naturales  
++- Personas JurÃ­dicas  
+ 
+-`composer create-project codeigniter4/appstarter` then `composer update` whenever
+-there is a new release of the framework.
++La plataforma permite gestionar todo el proceso digital de postulaciÃ³n, desde el registro de usuarios hasta la recepciÃ³n, validaciÃ³n y administraciÃ³n de antecedentes requeridos para la evaluaciÃ³n del concurso.
+ 
+-When updating, check the release notes to see if there are any changes you might need to apply
+-to your `app` folder. The affected files can be copied or merged from
+-`vendor/codeigniter4/framework/app`.
+ 
+-## Setup
++## âš™ï¸ TecnologÃ­as Utilizadas
+ 
+-Copy `env` to `.env` and tailor for your app, specifically the baseURL
+-and any database settings.
++- **Framework:** CodeIgniter 4  
++- **Lenguaje:** PHP 8.4
++- **Base de Datos:** MySQL 
++- **Frontend:** HTML5, CSS3, JavaScript, JQuery
++- **Servidor Web:** Apache
++- **Plugins:** Bootstrap, fontawesome, datatables, hover, animate
+ 
+-## Important Change with index.php
+ 
+-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
+-for better security and separation of components.
++## ðŸ§© Funcionalidades Principales
+ 
+-This means that you should configure your web server to "point" to your project's *public* folder, and
+-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
+-framework are exposed.
++- Registro y autenticaciÃ³n de postulantes
++- GestiÃ³n de perfiles de Persona Natural y Persona JurÃ­dica
++- Formulario dinÃ¡mico de postulaciÃ³n
++- Carga y validaciÃ³n de documentos
++- Almacenamiento estructurado de postulaciones
++- AdministraciÃ³n y revisiÃ³n de postulaciones (backoffice)
++- Control de estados del proceso concursable
++- Trazabilidad y respaldo de informaciÃ³n
+ 
+-**Please** read the user guide for a better explanation of how CI4 works!
+-
+-## Repository Management
+-
+-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
+-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
+-FEATURE REQUESTS.
+-
+-This repository is a "distribution" one, built by our release preparation script.
+-Problems with it can be raised on our forum, or as issues in the main repository.
+-
+-## Server Requirements
+-
+-PHP version 8.2 or higher is required, with the following extensions installed:
+-
+-- [intl](http://php.net/manual/en/intl.requirements.php)
+-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+-
+-> [!WARNING]
+-> - The end of life date for PHP 7.4 was November 28, 2022.
+-> - The end of life date for PHP 8.0 was November 26, 2023.
+-> - The end of life date for PHP 8.1 was December 31, 2025.
+-> - If you are still using below PHP 8.2, you should upgrade immediately.
+-> - The end of life date for PHP 8.2 will be December 31, 2026.
+-
+-Additionally, make sure that the following extensions are enabled in your PHP:
+-
+-- json (enabled by default - don't turn it off)
+-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
+-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+diff --git a/app/Config/Routes.php b/app/Config/Routes.php
+index 49d1d53..3c3f187 100644
+--- a/app/Config/Routes.php
++++ b/app/Config/Routes.php
+@@ -1,12 +1,15 @@
+ <?php
+ 
+ use CodeIgniter\Router\RouteCollection;
++use PHPUnit\Metadata\Group;
+ 
+ /**
+  * @var RouteCollection $routes
+  */
+-$routes->get('/',       'Home::index');
+-$routes->get('briefing','Home::briefing');
++$routes->get('/',               'Home::index');
++$routes->get('briefing',        'Home::briefing');
++$routes->get('contact',         'Home::contact');
++$routes->post('contact/helpme', 'Home::helpme'); // xD
+ 
+ $routes->get('/auth/email_validation',        'Auth\EmailVerification::index');
+ $routes->post('/auth/send_verification_code', 'Auth\EmailVerification::sendVerificationCode');
+@@ -15,34 +18,54 @@ $routes->get('/auth/destroy',                 'Auth\EmailVerification::destroy')
+ 
+ //no permitir el acceso a no ser que tenga el email verificado
+ $routes->group('', ['filter' => 'emailVerified'], function ($routes) {
+-  $routes->get('/auth/register',          'Auth\Register::new');
+-  $routes->post('/auth/register/create',  'Auth\Register::create');
++  $routes->get('/auth/register',              'Auth\Register::new');
++  $routes->post('/auth/register/create',      'Auth\Register::create');
+ });
+ 
+-$routes->get('/auth/login',               'Auth\Login::index');
+-$routes->post('/auth/access',             'Auth\Login::authenticate');
+-$routes->get('/auth/logout',              'Auth\Login::logout');
++$routes->get('/auth/login',                   'Auth\Login::index');
++$routes->post('/auth/access',                 'Auth\Login::authenticate');
++$routes->get('/auth/logout',                  'Auth\Login::logout');
+ 
+ $routes->get('/auth/password_reset',          'Auth\PasswordReset::index');
+ $routes->post('/auth/password_reset/send',    'Auth\PasswordReset::send');
+ $routes->get('/auth/password_reset/reset',    'Auth\PasswordReset::reset');
+ $routes->post('/auth/password_reset/update',  'Auth\PasswordReset::update');
+ 
+-$routes->group('profile', ['filter' => 'auth:user'], function($routes){
++$routes->group('profile', ['filter' => 'auth:user,admin'], function ($routes) {
+   $routes->get('/',                  'Profile::index');
+   $routes->post('update',            'Profile::update');
+   $routes->post('update_bank',       'Profile::update_bank');
+   $routes->post('update_password',   'Profile::update_password');
+ });
+ 
+-$routes->group('form', ['filter' => 'auth:user'], function($routes){
++$routes->group('form', ['filter' => 'auth:user,admin'], function ($routes) {
+   $routes->get('new',    'Form::new');
+   $routes->post('create', 'Form::create');
+ 
+   //agregar filtro de que solo usaurio asociado a la id del formulario puede ingresar
+   $routes->get('edit/(:num)',    'Form::edit/$1', ['filter' => 'formowner:$1']);
+   $routes->post('update/(:num)', 'Form::update/$1', ['filter' => 'formowner:$1']);
++
++  $routes->get('delete/file',     'Form::delete_file');
++  $routes->get('export',          'Export::export_user_survey');
++
++  $routes->post('delete/(:num)',  'Form::delete/$1');
+ });
+ 
+ 
++$routes->group('admin', ['filter' => 'auth:admin'], function ($routes) {
++  $routes->get('/',                         'Admin\Dashboard::index');
++  $routes->get('users',                     'Admin\Users::index');
++  $routes->get('users/edit/(:num)',         'Admin\Users::edit/$1');
++  $routes->post('users/update/(:num)',      'Admin\Users::update/$1');
++  $routes->post('users/delete/(:num)',      'Admin\Users::delete/$1');
++
++  $routes->get('surveys',                   'Admin\Surveys::index');
++  $routes->get('surveys/edit/(:num)',       'Admin\Surveys::edit/$1');
++  $routes->post('surveys/update/(:num)',    'Admin\Surveys::update/$1');
+ 
++  $routes->get('surveys/show/(:num)',       'Admin\Surveys::show/$1'); //para mostrar por categoria
++
++  $routes->post('surveys/delete/(:num)',    'Admin\Surveys::delete/$1');
++  $routes->get('surveys/download',          'Export::download_postulation');
++});
+diff --git a/app/Config/Validation.php b/app/Config/Validation.php
+index 0808fd4..3556234 100644
+--- a/app/Config/Validation.php
++++ b/app/Config/Validation.php
+@@ -67,7 +67,6 @@ class Validation extends BaseConfig
+                 'max_length[254]',
+             ],
+         ],
+-        //RUT 55555555-5
+         'rut' => [
+             'label' => 'RUT',
+             'rules' => [
+@@ -171,7 +170,6 @@ class Validation extends BaseConfig
+                 'max_length[254]',
+             ],
+         ],
+-        /*
+         'rut' => [
+             'label' => 'RUT',
+             'rules' => [
+@@ -180,18 +178,16 @@ class Validation extends BaseConfig
+                 'min_length[3]',
+                 'regex_match[^0*(\d{1,3}(\.?\d{3})*)\-?([\dkK])$]',
+                 'validate_rut[user_profile.rut]',
+-                'is_unique[user_profile.rut]',
+             ],
+             'errors' => [
+                 'validate_rut' => 'RUT ingresado contiene errores.'
+             ],
+         ],
+-        */
+         'phone' => [
+             'label' => 'telÃ©fono',
+             'rules' => [
+-                'required',
+                 'max_length[8]',
++                'permit_empty'
+             ],
+         ],
+         'address' => [
+@@ -199,6 +195,7 @@ class Validation extends BaseConfig
+             'rules' => [
+                 'permit_empty',
+                 'max_length[255]',
++                'permit_empty'
+             ],
+         ],
+         /* email ya validado y bloqueado en perfil
+@@ -260,7 +257,31 @@ class Validation extends BaseConfig
+             'label' => 'numero de cuenta',
+             'rules' => 'permit_empty'
+         ]
+-
++    ];
++    // --------------------------------------------------------------------
++    // Rules of update bank
++    // --------------------------------------------------------------------
++    public $contact_rules = [
++        'name'    => [
++            'label' => 'nombre',
++            'rules' => 'required|min_length[6]',
++        ], 
++        'phone'   => [
++            'label' => 'telÃ©fono',
++            'rules' => 'permit_empty',
++        ], 
++        'email'   => [
++            'label' => 'correo electrÃ³nico',
++            'rules' => 'required|min_length[6]|valid_email',
++        ],   
++        'subject' => [
++            'label' => 'asunto',
++            'rules' => 'required|min_length[6]|max_length[100]',
++        ],
++        'message' => [
++            'label' => 'mensaje',
++            'rules' => 'required|min_length[10]|max_length[500]',
++        ],
+     ];
+     
+ 
+diff --git a/app/Controllers/Auth/EmailVerification.php b/app/Controllers/Auth/EmailVerification.php
+index eb74bdb..27ff376 100644
+--- a/app/Controllers/Auth/EmailVerification.php
++++ b/app/Controllers/Auth/EmailVerification.php
+@@ -43,7 +43,7 @@ class EmailVerification extends BaseController
+ 
+     public function sendVerificationCode()
+     {     
+-        $verified = 1; 
++        $verified = 0; 
+         $email = $this->request->getPost('email');
+ 
+         //validar que el correo sea valido
+@@ -57,7 +57,9 @@ class EmailVerification extends BaseController
+         if( $user ){
+             $updatedTime = Time::parse($user->updated_at);
+             if( $updatedTime->isAfter(Time::now()->subSeconds($this->cooldown_email)) ){
+-                return redirect()->back()->with('error', "Debe esperar ".$this->cooldown_email." segundos para revalidar el correo");
++                $now = Time::now();
++                $cooldown = $updatedTime->addSeconds( $this->cooldown_email );
++                return redirect()->back()->with('error', "Debe esperar ".$now->difference($cooldown)->getSeconds()." segundos para revalidar el correo");
+             }
+ 
+             //verificar si el codigo esta vencido, o si el usuario ya tiene un profile creado, ambos casos,  verified = 0
+@@ -83,7 +85,8 @@ class EmailVerification extends BaseController
+         session()->set('preverification_email', $email);
+ 
+         //enviar correo con el codigo de verificacion
+-        $message = view('email/verification_email', ['code' => $code]);
++        $message = view('email/verification_email', ['code' => $data['code']]);
++
+         $send = sendEmail($email, null, 'CÃ³digo de verificaciÃ³n para Lukas para Emprender 2026', $message, null);
+ 
+         if($send){
+@@ -107,13 +110,15 @@ class EmailVerification extends BaseController
+                       ->asObject()
+                       ->first();
+         //si correo y codigo no coinciden, o el codigo ha expirado (tiempo maximo: 1 hora), mostrar error
+-        if($user && Time::now()->isAfter($user->expires_at)){
++        if( empty($user) || Time::now()->isAfter($user->expires_at)){
+             return redirect()->back()->with('error', 'CÃ³digo de verificaciÃ³n invÃ¡lido o expirado');
+         }
+         //actualizar tabla de verificacion de correo, seteando verified en 1
+         $user->verified = 1;
+         $model->save($user);
+-
++        
++        //solo por orden, eliminamos el preverification y lo pasamos a verified
++        session()->remove('preverification_email');
+         session()->set([
+             'verified_email_id' => $user->id,
+             'verified_email'    => $email,
+diff --git a/app/Controllers/Auth/PasswordReset.php b/app/Controllers/Auth/PasswordReset.php
+index e92e338..68531ec 100644
+--- a/app/Controllers/Auth/PasswordReset.php
++++ b/app/Controllers/Auth/PasswordReset.php
+@@ -119,6 +119,6 @@ class PasswordReset extends BaseController
+         $emailVerification->expires_at = Time::now()->toDateTimeString(); //expirar el token inmediatamente
+         $this->userEmailVerificationModel->save($emailVerification);
+ 
+-        return redirect()->to(base_url('auth/login'))->with('success', 'ContraseÃ±a actualizada exitosamente. Por favor inicie sesiÃ³n con su nueva contraseÃ±a.');
++        return redirect()->to(base_url('auth/login'))->with('yeah', 'ContraseÃ±a actualizada exitosamente. Por favor inicie sesiÃ³n con su nueva contraseÃ±a.');
+     }
+ }
+diff --git a/app/Controllers/Auth/Register.php b/app/Controllers/Auth/Register.php
+index 4ac6186..957c192 100644
+--- a/app/Controllers/Auth/Register.php
++++ b/app/Controllers/Auth/Register.php
+@@ -17,28 +17,6 @@ class Register extends ResourceController
+         $this->userProfileRules = Services::validation();
+         $this->userProfileModel = new UserProfileModel();
+     }
+-    /**
+-     * Return an array of resource objects, themselves in array format.
+-     *
+-     * @return ResponseInterface
+-     */
+-    public function index()
+-    {
+-        //
+-    }
+-
+-    /**
+-     * Return the properties of a resource object.
+-     *
+-     * @param int|string|null $id
+-     *
+-     * @return ResponseInterface
+-     */
+-    public function show($id = null)
+-    {
+-        //
+-    }
+-
+     /**
+      * Return a new resource object, with default properties.
+      *
+@@ -75,46 +53,10 @@ class Register extends ResourceController
+         ];
+ 
+         $this->userProfileModel->save($userData);
+-
+         //limpiar session 
+         session()->remove(['verified_email_id', 'verified_email']);
+ 
+         return redirect()->to('auth/login')->with('success', 'Cuenta creada exitosamente. Por favor inicie sesiÃ³n.');
+     }
+-
+-    /**
+-     * Return the editable properties of a resource object.
+-     *
+-     * @param int|string|null $id
+-     *
+-     * @return ResponseInterface
+-     */
+-    public function edit($id = null)
+-    {
+-        //
+-    }
+-
+-    /**
+-     * Add or update a model resource, from "posted" properties.
+-     *
+-     * @param int|string|null $id
+-     *
+-     * @return ResponseInterface
+-     */
+-    public function update($id = null)
+-    {
+-        //
+-    }
+-
+-    /**
+-     * Delete the designated resource object from the model.
+-     *
+-     * @param int|string|null $id
+-     *
+-     * @return ResponseInterface
+-     */
+-    public function delete($id = null)
+-    {
+-        //
+-    }
++    
+ }
+diff --git a/app/Controllers/Form.php b/app/Controllers/Form.php
+index 3fdc016..bba8d5e 100644
+--- a/app/Controllers/Form.php
++++ b/app/Controllers/Form.php
+@@ -31,28 +31,6 @@ class Form extends ResourceController
+          $this->validation = Services::validation();
+     }
+ 
+-    /**
+-     * Return an array of resource objects, themselves in array format.
+-     *
+-     * @return ResponseInterface
+-     */
+-    public function index()
+-    {
+-        //
+-    }
+-
+-    /**
+-     * Return the properties of a resource object.
+-     *
+-     * @param int|string|null $id
+-     *
+-     * @return ResponseInterface
+-     */
+-    public function show($id = null)
+-    {
+-        //
+-    }
+-
+     /**
+      * Return a new resource object, with default properties.
+      *
+@@ -63,9 +41,32 @@ class Form extends ResourceController
+         $user_id = session()->get('id');
+         $survey_id = $this->request->getGet('survey_id');
+ 
++        if( empty($survey_id) ){
++            return redirect()->back()->with('ohfuck', 'No es posible ingresar a este formulario sin el identificador');
++        }
++
+         $questions_dir = ROOTPATH.'public/files/concursos/'; //carpeta file para archivos internos
+         $questions = file_get_contents( $questions_dir . $survey_id.'.json'); //preguntas dependiendo de la categoria
+ 
++        //Verificar si ya respondio esta categoria (solo se puede una categoria por RUT, o user_survey_id)
++        $exiting = $this->userSurveysModel->where('user_id', $user_id)
++                                          ->withDeleted()
++                                          ->asObject()
++                                          ->findAll();
++        foreach ($exiting as $survey) {
++            if( $survey->results_id == 2 ){
++                return redirect()->to('/')->with('yeah', 'Ya tienes una postulaciÃ³n activa y enviada.');
++            }
++
++            if( $survey->results_id == 1 ){
++                return redirect()->to( base_url('form/edit/'.$survey->id.'?survey_id='.$survey_id) );
++            }
++
++            if( $survey->results_id == 3 && $survey->surveys_id == $survey_id ){
++                return redirect()->to('/')->with('ohfuck', 'No puedes volver a crear este formulario.');
++            }
++        }
++
+         //datos basicos del usuario (siempre presentes)
+         $user = $this->userProfileModel->getUser( $user_id );
+         $bank = $this->userBankModel->where('user_id', $user_id)->asObject()->first();
+@@ -77,7 +78,6 @@ class Form extends ResourceController
+             'user' => $user,
+             'bank' => $bank
+         ];
+-
+         //primera vez llenando el formulario, no hay respuestas ni archivos subidos
+         $data['answers'] = [];
+         $data['files'] = [];
+@@ -114,6 +114,10 @@ class Form extends ResourceController
+         $survey_id = $this->request->getGet('survey_id');
+         $user_survey_id = $id;
+ 
++        if( empty($survey_id) ){
++            return redirect()->back()->with('ohfuck', 'No es posible ingresar a este formulario sin el identificador');
++        }
++
+         $data['answers'] = [];
+         $data['files'] = [];
+ 
+@@ -201,14 +205,57 @@ class Form extends ResourceController
+      */
+     public function delete($id = null)
+     {
+-        //
++        $user_survey_id = $id;
++        //eliminar archivos asociados al formulario
++        $query = $this->userSurveysModel->select('surveys_id')
++                                        ->where('id', $id)
++                                        ->asObject()
++                                        ->first();
++        $files_path = ROOTPATH . "public/uploads/usuarios/".session()->get('id')."/".$query->surveys_id."/";
++        //si directorio existe, elimina recursivamente los archivos y al final la carpeta
++        if( is_dir($files_path) ){
++            $files = array_diff( scandir($files_path), array('.', '..') );
++            foreach ($files as $file) {
++                unlink($files_path . $file);
++            }
++            rmdir($files_path);
++        }
++        //softdelete en user_surveys y survey_answers
++        $data = [
++            'id' => $user_survey_id,
++            'results_id' => 3
++        ];
++        $this->userSurveysModel->save($data);
++        $this->userSurveysModel->delete($user_survey_id); //with softdelete
++
++        //$this->surveyAnswersModel->where('users_surveys_id', $user_survey_id)
++        //                         ->delete(); //es necesario softdelete las respuestas? siendo que user_survey se encuentra eliminado?
++
++        return redirect()->to( base_url('profile') )->with('yeah', 'PostulaciÃ³n <b>eliminada</b> correctamente.');
++    }
++
++    //delete the file of the user if belong to him
++    public function delete_file()
++    {
++        $survey_id = $this->request->getGet('survey_id');
++        $file_name = $this->request->getGet('file_name');
++        $user_id = $this->request->getGet('user_id');
++
++        $files_directory  = ROOTPATH . 'public/uploads/usuarios/'.$user_id.'/'.$survey_id .'/';
++
++        if( !$user_id || empty($files_directory) ){
++            return redirect()->back()->with('ohfuck', 'No es posible eliminar este archivo.');
++        }
++
++        array_map('unlink', glob( $files_directory . $file_name )); 
++
++        return redirect()->back()->with('yeah', 'Archivo eliminado correctamente');
+     }
+ 
+ 
+ 
+     public function saveForm($request, $files, $user_id, $user_survey_id)
+     {
+-        dd($request);
+         $questions_dir = ROOTPATH.'public/files/concursos/';
+         $questions_json = file_get_contents($questions_dir . $request['survey_id'] . '.json');
+         $questions = json_decode($questions_json, true);
+@@ -218,6 +265,7 @@ class Form extends ResourceController
+             'id'                => $user_id,
+             'name'              => $request['name'],
+             'lastname'          => $request['lastname'],
++            'rut'               => $request['rut'],
+             'sex'               => $request['sex'],
+             'birthday'          => $request['birthday'],
+             'phone'             => $request['phone'],
+@@ -250,11 +298,16 @@ class Form extends ResourceController
+         //3.- guardar asociacion de usuario a formulario o verificar si ya existe
+         if( empty($user_survey_id) ){
+             $this->userSurveysModel->insert([
+-                'user_id' => session()->get('id'),
++                'user_id' => $user_id,
+                 'surveys_id' => $request['survey_id'],
+                 'results_id' => 1,
+             ]);
+             $user_survey_id = $this->userSurveysModel->getInsertID(); //se recupera la id del insert
++        }else{
++            //actualizar fecha del ultimo cambio
++            $this->userSurveysModel->set('updated_at', date('Y-m-d H:i:s'))
++                                    ->where('id', $user_survey_id)
++                                    ->update();
+         }
+ 
+         //4.- guardar o actualizar respuestas
+@@ -282,37 +335,38 @@ class Form extends ResourceController
+         }
+ 
+         //5.- manejo archivos 
+-        $files_directory  = ROOTPATH . 'public/uploads/usuarios/'.$user_id.'/'. $request['survey_id'] . '/'; //public/files/usuarios/12345678-0/1/
+-
++        $sections = [ 'comp' => 1, 'file' => 2]; //archivos complementarios y archivos obligatorios
++        $files_directory  = ROOTPATH . 'public/uploads/usuarios/'.$user_id.'/'. $request['survey_id'] . '/'; //public/files/usuarios/[user_id (n)]/[survey_id (1 Ã³ 2)]
+         if( $files ){
+-            $aux = 1;
+-            foreach ($files as $key => $value) {
+-                $upload_files = manageFiles($aux, $files, $key, $files_directory);
+-                $aux ++;
++            foreach ($files as $type => $fileGroup) {
++                if( !isset($sections[$type]) ){
++                    continue;
++                }
++                $upload_files = manageFiles_v2($sections[$type], $fileGroup, $type, $files_directory);
+ 
+-                if($upload_files == false){
++                if(!$upload_files){
+                     return redirect()->back()->withInput()->with('error_files', 'No fue posible subir el archivo');
+                 }
+             }
+         }
+ 
+         //6.- Verificar si se guarda o se envÃ­a. De enviarse debe tener todos los archivos y respuestas.
+-        $button = $request['submit_button']; 
++        $button = $request['form_button']; 
+ 
+         if( $button == 'send' ){
+ 
+             $answers_filled = allAnswersFilled($answers);
+ 
+             if( !$answers_filled ){
+-                return redirect()->back()->withInput()->with('error_answers', "No ha respondido todas las preguntas del formulario.");
++                return redirect()->back()->withInput()->with('ohfuck', "No ha respondido todas las preguntas del formulario.");
+             }
+ 
+             $required_files = $questions['total_archivos'] ?? 0;
+-            $uploaded_files = countUploadedFiles($request['survey_id'], $user_id);
++            $uploaded_files = uploadedFiles($request['survey_id'], $user_id);
+ 
+             if( count($uploaded_files) < $required_files ){
+                 $faltantes = $required_files - count($uploaded_files);
+-                return redirect()->back()->withInput()->with('error_files', "Faltan {$faltantes} archivo(s) por subir.");
++                return redirect()->back()->withInput()->with('ohfuck', "Faltan {$faltantes} archivo(s) por subir.");
+             }
+         
+             $data = [
+@@ -329,20 +383,17 @@ class Form extends ResourceController
+               'link'        => base_url(),
+             ];
+             //correo envio postulacion
+-            $message = view('emails/sended', $emailData);
++            $message = view('email/confirm_postulation', $emailData);
+             $send = sendEmail(session()->get('email'), null, 'PostulaciÃ³n confirmada Lukas para Emprender 2026', $message, null);
+ 
+             if( $send ){
+-                return redirect()->to( base_url() )->with('yeah', '<b>POSTULACIÃ“N ENVIADA CORRECTAMENTE</b>.<br>Se ha enviado un correo con la confirmaciÃ³n de su postulaciÃ³n.');
++                return redirect()->to( base_url() )->with('yeah', 'POSTULACIÃ“N ENVIADA CORRECTAMENTE.<br>Se ha enviado un correo con la confirmaciÃ³n de su postulaciÃ³n.');
+             }else{
+-                return redirect()->to( base_url() )->with('yeah', '<b>POSTULACIÃ“N ENVIADA CORRECTAMENTE</b>.<br>No se logrÃ³ enviar el correo de confirmaciÃ³n de su postulaciÃ³n.');
++                return redirect()->to( base_url() )->with('yeah', 'POSTULACIÃ“N ENVIADA CORRECTAMENTE.<br>No se logrÃ³ enviar el correo de confirmaciÃ³n de su postulaciÃ³n.');
+             }
+-        }else{
+-
+-            return redirect()->to( base_url() )->with('yeah', 'FORMULARIO GUARDADO CORRECTAMENTE.<br><b>PostulaciÃ³n aÃºn no enviada</b>');
+-
+         }
+ 
++        return redirect()->to( base_url('form/edit/'.$user_survey_id.'?survey_id='.$request['survey_id'] ) )->with('yeah', 'FORMULARIO GUARDADO CORRECTAMENTE.<br>PostulaciÃ³n aÃºn no enviada');
+ 
+     }
+ }
+diff --git a/app/Controllers/Home.php b/app/Controllers/Home.php
+index 7e5eaea..3480d43 100644
+--- a/app/Controllers/Home.php
++++ b/app/Controllers/Home.php
+@@ -2,14 +2,17 @@
+ 
+ namespace App\Controllers;
+ 
++use Config\Services;
+ use App\Models\UserSurveyModel;
+ 
+ class Home extends BaseController
+ {
+     protected $userSurveysModel;
++    protected $validation;
+ 
+     public function __construct()
+     {
++        $this->validation = Services::validation();
+         $this->userSurveysModel  = new UserSurveyModel();
+     }
+ 
+@@ -17,6 +20,7 @@ class Home extends BaseController
+     {
+         return view('web/sections/home');
+     }
++    
+ 
+     public function briefing()
+     {
+@@ -32,4 +36,48 @@ class Home extends BaseController
+ 
+         return view('web/sections/briefing', $data);
+     }
++
++
++    public function contact()
++    {
++        return view('web/sections/contact');
++    }
++
++    public function helpme()
++    {
++        //limitador de mensajes para evitar spam
++        $ip = $this->request->getIPAddress();
++        $cache = cache();
++
++        $key = 'contact_form_'.md5($ip);
++
++        if( $cache->get($key) ){
++            return redirect()->back()->with('ohfuck', 'Debe esperar unos minutos antes de volver a enviar un mensaje.');
++        }
++
++        $request = $this->request->getPost();
++
++        if( !$this->validation->run($request, 'contact_rules') ){
++            return redirect()->back()->withInput()->with('errors', $this->validation->getErrors());
++        }
++        $data = [
++            'name'    => $request['name'],
++            'phone'   => $request['phone'],
++            'email'   => $request['email'],
++            'subject' => $request['subject'],
++            'message' => $request['message']
++        ];
++
++        $message = view('email/help_me', $data);
++        $send = sendEmail( $request['email'], null, 'Contacto desde formulario soporte', $message, null);
++
++        if( $send ){
++            $cache->save($key,true,180);
++            return redirect()->back()->with('yeah', 'Mensaje enviado correctamente');
++        }else{
++            return redirect()->back()->with('ohfuck', 'Hubo un error al enviar el mensaje. Pruebe nuevamente o desde su correo personal a lukasparaemprender@gmail.com');
++        }
++
++        
++    }
+ }
+diff --git a/app/Controllers/Profile.php b/app/Controllers/Profile.php
+index 488f6dd..a483e21 100644
+--- a/app/Controllers/Profile.php
++++ b/app/Controllers/Profile.php
+@@ -45,7 +45,7 @@ class Profile extends ResourceController
+         //banco del usuario logeado
+         $data['bank'] = $this->userBankModel->where('user_id', session()->get('id'))->asObject()->first();
+         //encuestas del usuario logeado
+-        $data['surveys'] = $this->userSurveyModel->getSurveysByUserId( session()->get('id') );
++        $data['user_surveys'] = $this->userSurveyModel->getSurveysByUserId( session()->get('id') );
+         
+         return view('web/sections/profile/index', $data);
+     }
+@@ -127,9 +127,9 @@ class Profile extends ResourceController
+         $update_db = $this->userProfileModel->save($data);
+ 
+         if($update_db){
+-            return redirect()->back()->with('success', 'Perfil actualizado correctamente');
++            return redirect()->back()->with('success_user', 'Perfil actualizado correctamente');
+         }else{
+-            return redirect()->back()->withInput()->with('error', 'Error al actualizar el perfil');
++            return redirect()->back()->withInput()->with('error_user', 'Error al actualizar el perfil');
+         }
+     }
+ 
+@@ -150,9 +150,10 @@ class Profile extends ResourceController
+         $update_db = $this->userProfileModel->save($data);
+ 
+         if($update_db){
+-            return redirect()->to('/profile')->with('success', 'ContraseÃ±a actualizada correctamente');
++            session()->regenerate(true);
++            return redirect()->to('auth/login')->with('success_password', 'ContraseÃ±a actualizada exitosamente. Por favor inicie sesiÃ³n con su nueva contraseÃ±a.');
+         }else{
+-            return redirect()->back()->withInput()->with('error', 'Error al actualizar la contraseÃ±a');
++            return redirect()->back()->withInput()->with('error_password', 'Error al actualizar la contraseÃ±a');
+         }
+     }
+ 
+@@ -179,9 +180,9 @@ class Profile extends ResourceController
+         $update_db = $this->userBankModel->save($data);
+ 
+         if($update_db){
+-            return redirect()->to('/profile')->with('success', 'Banco actualizado correctamente');
++            return redirect()->to('profile')->with('success_bank', 'Datos bancarios actualizados correctamente');
+         }else{
+-            return redirect()->back()->withInput()->with('error', 'Error al actualizar el banco');
++            return redirect()->back()->withInput()->with('error_bank', 'Error al actualizar datos bancarios');
+         }
+ 
+     }   
+diff --git a/app/Database/Migrations/2026-02-16-124450_UserSurvey.php b/app/Database/Migrations/2026-02-16-124450_UserSurvey.php
+index 1acde2b..a033f3d 100644
+--- a/app/Database/Migrations/2026-02-16-124450_UserSurvey.php
++++ b/app/Database/Migrations/2026-02-16-124450_UserSurvey.php
+@@ -37,6 +37,11 @@ class UserSurvey extends Migration
+                 'type' => 'TEXT',
+                 'null' => false,
+             ],
++            'confirmation_email' => [
++                'type' => 'ENUM',
++                'constraint' => ['0', '1'],
++                'default' => '0',
++            ],
+             'created_at' => [
+                 'type' => 'DATETIME',
+                 'null' => false,
+diff --git a/app/Filters/Auth.php b/app/Filters/Auth.php
+index e1bb2fb..a2b4268 100644
+--- a/app/Filters/Auth.php
++++ b/app/Filters/Auth.php
+@@ -12,13 +12,13 @@ class Auth implements FilterInterface
+   {
+     //filtro para evitar que trate de entrar sin sesion iniciada
+     if(!session()->get('loggedIn')){
+-      session()->setFlashdata('failure','Necesita iniciar sesiÃ³n con su cuenta para poder acceder a esta secciÃ³n.');
++      session()->setFlashdata('ohfuck','Necesita iniciar sesiÃ³n con su cuenta para poder acceder a esta secciÃ³n.');
+       return redirect()->to( base_url('auth/login') );
+     }
+ 
+     //filtro para evitar que trate de entrar a secciones sin tener el rol adecuado
+     if( !in_array(session()->get('role'), $arguments) ){
+-      session()->setFlashdata('failure','No tiene permisos suficientes para poder ingresar a esta secciÃ³n.');
++      session()->setFlashdata('ohfuck','No tiene permisos suficientes para poder ingresar a esta secciÃ³n.');
+       return redirect()->to( base_url() );
+     }
+ 
+diff --git a/app/Helpers/functions_helper.php b/app/Helpers/functions_helper.php
+index b814b05..a7c52fa 100644
+--- a/app/Helpers/functions_helper.php
++++ b/app/Helpers/functions_helper.php
+@@ -121,33 +121,40 @@ function reorderAnswersPerQuestion($query)
+   return $order;
+ }
+ 
++function manageFiles_v2($section, $files, $type, $directory)
++{
++  if(!is_dir($directory)){
++    mkdir($directory, 0777, true);
++  }
+ 
+-function manageFiles($formSection, $filesArray, $keyName, $directoryPath) { //keyName = nombre del campo en el formulario (comp, file o video)
+-    $files = $filesArray[$keyName];
+-    $errors = [];
+-    foreach ($files as $index => $file) {
+-        if ($file->getSize() != 0) {
+-            // Remove existing files with the same naming pattern
+-            array_map('unlink', glob($directoryPath . $formSection . '_' . $index . '_' . $keyName . '.*'));
+-
+-            $originalName = $file->getName();
+-            $extension = pathinfo($originalName, PATHINFO_EXTENSION);
+-            $newName = $formSection . '_' . $index . '_' . $keyName . '.' . $extension; // Format: [section]_[file number]_[comp, file or video].[extension]
+-
+-            try {
+-                //var_dump('debug', 'Moving file to: ' . $directoryPath . $newName);
+-                $file->move($directoryPath, $newName);
+-            } catch (\Throwable $th) {
+-                $errors[] = $th->getMessage();
+-            }
+-        }
++  foreach ($files as $index => $file) {
++    if( !$file->isValid() || $file->getSize() == 0 ){
++      continue;
++    }
++    $realIndex = $file->getName() ? $index : $index;
++    $extension = $file->getClientExtension();
++    $newName = "{$section}_{$realIndex}_{$type}.{$extension}"; // Format: [section]_[file number]_[comp, file or video].[extension]
++
++    //elimina el archivo anterior de la misma pregunta
++    $exiting = glob($directory . "{$section}_{$index}_{$type}.*");
++    foreach ($exiting as $old) {
++      unlink($old);
+     }
+ 
+-    return empty($errors);
++    try{
++      $file->move($directory, $newName, true);
++    }catch( \Throwable $e){
++      return false;
++    }
++  }
++
++  return true;
++
+ }
+ 
+-//cuenta la cantidad de archivos requeridos por formulario
+-function countUploadedFiles(string $survey_id, string $user_id): array
++
++//cuenta la cantidad de archivos subidos por usuarios/form
++function uploadedFiles(string $survey_id, string $user_id): array
+ {
+     $userfiles_dir = ROOTPATH . 'public/uploads/usuarios/' . $user_id . '/' . $survey_id . '/';
+     
+@@ -157,6 +164,7 @@ function countUploadedFiles(string $survey_id, string $user_id): array
+     return array_filter(scandir($userfiles_dir), function ($file) use ($userfiles_dir) {
+         return $file !== '.' 
+             && $file !== '..' 
++            && $file !== 'index.html'
+             && is_file($userfiles_dir . $file);
+     });
+ }
+diff --git a/app/Models/SurveyAnswerModel.php b/app/Models/SurveyAnswerModel.php
+index d49fd4f..eef7ba9 100644
+--- a/app/Models/SurveyAnswerModel.php
++++ b/app/Models/SurveyAnswerModel.php
+@@ -10,7 +10,7 @@ class SurveyAnswerModel extends Model
+     protected $primaryKey       = 'id';
+     protected $useAutoIncrement = true;
+     protected $returnType       = 'array';
+-    protected $useSoftDeletes   = false;
++    protected $useSoftDeletes   = true;
+     protected $protectFields    = true;
+     protected $allowedFields    = [
+         'users_surveys_id',
+diff --git a/app/Models/UserProfileModel.php b/app/Models/UserProfileModel.php
+index 40ec18f..a7c2363 100644
+--- a/app/Models/UserProfileModel.php
++++ b/app/Models/UserProfileModel.php
+@@ -10,7 +10,7 @@ class UserProfileModel extends Model
+     protected $primaryKey       = 'id';
+     protected $useAutoIncrement = true;
+     protected $returnType       = 'array';
+-    protected $useSoftDeletes   = false;
++    protected $useSoftDeletes   = true;
+     protected $protectFields    = true;
+     protected $allowedFields    = [
+         'user_email_id',
+@@ -78,4 +78,14 @@ class UserProfileModel extends Model
+         return $user;
+         
+     }
++
++    public function getAllUsers()
++    {
++        $user = $this->select('user_profile.*, uev.email')
++                    ->join('user_email_verifications uev', 'uev.id = user_profile.user_email_id')
++                    ->asObject()
++                    ->findAll();
++        return $user;
++        
++    }
+ }
+diff --git a/app/Models/UserSurveyModel.php b/app/Models/UserSurveyModel.php
+index 3d263e3..18ec8e4 100644
+--- a/app/Models/UserSurveyModel.php
++++ b/app/Models/UserSurveyModel.php
+@@ -10,15 +10,17 @@ class UserSurveyModel extends Model
+     protected $primaryKey       = 'id';
+     protected $useAutoIncrement = true;
+     protected $returnType       = 'array';
+-    protected $useSoftDeletes   = false;
++    protected $useSoftDeletes   = true;
+     protected $protectFields    = true;
+     protected $allowedFields    = [
+         'user_id',
+         'surveys_id',
+         'results_id',
+         'result_information',
++        'confirmation_email',
+         'created_at',
+         'updated_at',
++        'deleted_at',
+     ];
+ 
+     protected bool $allowEmptyInserts = false;
+@@ -68,10 +70,39 @@ class UserSurveyModel extends Model
+                             ->join('surveys s',             's.id = us.surveys_id', 'left')
+                             ->join('user_profile u',        'u.id = us.user_id', 'left')
+                             ->join('results_category rc',   'us.results_id = rc.id', 'left')
+-                            ->where('us.user_id', $user_id )
+-                            ->where('us.deleted_at', null)
++                            ->where('us.user_id', $user_id ) // ->where('us.deleted_at', null)
+                             ->get()
+-                            ->getResult();
++                            ->getResult();                  
++        return $surveys;
++    }
++
++    //recupera todas las postulaciones con datos basicos del usuario (muestra todos los usuarios, incluso los softdeleted)
++    public function getAllPostulation($category_id = null)
++    {
++        $builder = $this->db->table('users_surveys us');
++        $builder->select("us.id,
++                        u.id as user_id,
++                        u.name,
++                        u.lastname,
++                        u.rut,
++                        s.name as category_name,
++                        us.surveys_id,
++                        us.results_id,
++                        CASE 
++                            WHEN us.results_id = 1 THEN 'Guardado'
++                            WHEN us.results_id = 2 THEN 'Enviado'
++                            WHEN us.results_id = 3 THEN 'Eliminado'
++                        END as result_status,
++                        us.updated_at")
++                    ->join('user_profile u',    'u.id = us.user_id', 'left')
++                    ->join('surveys s',         's.id = us.surveys_id', 'left');
++
++        if( !empty($category_id) ){
++            $builder->where('us.surveys_id', $category_id);
++        }
++
++        $surveys = $builder->get()->getResultObject();
++        
+         return $surveys;
+     }
+ }
+diff --git a/app/Views/auth/email_validation.php b/app/Views/auth/email_validation.php
+index 1a19205..6f48096 100644
+--- a/app/Views/auth/email_validation.php
++++ b/app/Views/auth/email_validation.php
+@@ -13,7 +13,7 @@
+                   </div>
+                </div>
+                <div class="card-body pb-5">
+-                  <div class="row">
++                  <div class="row mb-2">
+                      <?php if (!isset($pv_user)): ?>
+                      <!-- Prevalidation email form -->
+                      <div id="prevalidation-form" class="col-md-12">
+@@ -28,7 +28,7 @@
+                                  <input class="form-control" id="input_email" type="email" name="email" value="<?= set_value('email'); ?>" placeholder="" />
+                                  <label for="input_email">Correo electrÃ³nico*</label>
+                               </div>
+-                              <button type="submit" class="btn btn-primary py-3">
++                              <button type="submit" class="btn btn-primary py-3 submit_something">
+                               Validar correo
+                               </button>
+                            </div>
+diff --git a/app/Views/auth/login.php b/app/Views/auth/login.php
+index 754ba41..8c5ad7a 100644
+--- a/app/Views/auth/login.php
++++ b/app/Views/auth/login.php
+@@ -27,14 +27,13 @@
+                       <input class="form-control" id="input_rut" type="text" name="rut" value="" placeholder="12356789-0" oninput="checkRut(this)" />
+                       <label for="input_rut">RUT</label>
+                   </div>
+-                  <div class="form-floating input-group mb-3">
++                  <div class="form-floating input-group">
+                       <input class="form-control" id="input_password" name="password" type="password" placeholder="*************" />
+-                      <button class="btn btn-light rounded-end border px-3" id="toggle_button" type="button"><i id="toggle_icon" class="fa-solid fa-eye-slash"></i></button>
++                      <button class="btn btn-light rounded-end border px-3 toggle_button" type="button"><i id="toggle_icon" class="fa-solid fa-eye-slash"></i></button>
+                       <label for="input_password" style="z-index:9;">ContraseÃ±a</label>
+                   </div>
+-                  <div class="form-check mb-3">
+-                      <input class="form-check-input" id="input_remember" type="checkbox" value="" />
+-                      <label class="form-check-label" for="input_remember">Recordar contraseÃ±a</label>
++                  <div class="mt-2 mb-3">
++                      <small class="text-danger d-none" id="activate_mayus">Bloqueo de mayÃºsculas activado</small>
+                   </div>
+                   <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
+                       <a class="small" href="<?= base_url('auth/password_reset'); ?>">No recuerdas tu contraseÃ±a?</a>
+diff --git a/app/Views/auth/password_reset.php b/app/Views/auth/password_reset.php
+index 0f14d18..b10aeb6 100644
+--- a/app/Views/auth/password_reset.php
++++ b/app/Views/auth/password_reset.php
+@@ -23,7 +23,7 @@
+                     <input class="form-control" id="input_token" type="hidden" name="token" value="<?= $token ?? set_value('token'); ?>">
+                     <div class="form-floating input-group mb-3">
+                         <input class="form-control" id="input_password" name="password" type="password" placeholder="*************" />
+-                        <button class="btn btn-light rounded-end border px-3" id="toggle_button" type="button"><i id="toggle_icon" class="fa-solid fa-eye-slash"></i></button>
++                        <button class="btn btn-light rounded-end border px-3 toggle_button" type="button"><i id="toggle_icon" class="fa-solid fa-eye-slash"></i></button>
+                         <label for="input_password" style="z-index:9;">ContraseÃ±a</label>
+                     </div>
+                       <div class="form-floating mb-3">
+diff --git a/app/Views/auth/register.php b/app/Views/auth/register.php
+index 816ba31..52c044e 100644
+--- a/app/Views/auth/register.php
++++ b/app/Views/auth/register.php
+@@ -22,7 +22,7 @@
+             <small>
+               <b>Correo correctamente validado</b>. Complete el siguiente formulario para finalizar su registro. Todos los campos marcados con * son obligatorios.
+             </small>
+-            <form class="mt-3" action="<?= base_url('register/create');?>" method="post">
++            <form class="mt-3" action="<?= base_url('auth/register/create');?>" method="post">
+               <?= csrf_field() ?>
+               <div class="row">
+                 <input type="hidden" name="user_email_id" value="<?= $user_email_id ?? set_value('user_email_id'); ?>">
+diff --git a/app/Views/email/verification_email.php b/app/Views/email/verification_email.php
+index efc93f6..41fc2a4 100644
+--- a/app/Views/email/verification_email.php
++++ b/app/Views/email/verification_email.php
+@@ -33,7 +33,7 @@
+                               <tr>
+                                 <td>
+                                   <b>Codigo de verificaciÃ³n:</b>
+-                                  <h1>263589</h1>
++                                  <h1><?= $code ?></h1>
+                                 </td>
+                               </tr>
+                             </tbody>
+diff --git a/app/Views/web/layout/app.php b/app/Views/web/layout/app.php
+index cc074c2..658c907 100644
+--- a/app/Views/web/layout/app.php
++++ b/app/Views/web/layout/app.php
+@@ -42,8 +42,7 @@
+     <link rel="stylesheet" type="text/css" href="<?= base_url('dist/fontawesome-free-7.1.0/css/all.css?v=0.1');?>">
+     <link rel="stylesheet" type="text/css" href="<?= base_url('dist/animate.css-4.1.1/animate.css');?>">
+     <link rel="stylesheet" type="text/css" href="<?= base_url('dist/hover-2.3.1/css/hover.css');?>">
+-    <link rel="stylesheet" type="text/css" href="<?= base_url('css/dashboard.css');?>">
+-    <link rel="stylesheet" type="text/css" href="<?= base_url('css/style.css?v=0.09');?>">
++    <link rel="stylesheet" type="text/css" href="<?= base_url('css/style.css?v=0.17');?>">
+ 
+     <!-- Scripts -->
+     <script type="text/javascript" src="<?= base_url('js/jquery-4.0.0.min.js'); ?>"></script>
+@@ -63,40 +62,17 @@
+   </body>
+ 
+   <script type="text/javascript" src="<?= base_url('dist/bootstrap-5.3.8/js/bootstrap.bundle.js'); ?>"></script>
+-  <script type="text/javascript" src="<?= base_url('js/script.js?v=0.09'); ?>"></script>
+-  <script type="module">
+-      //Trigger de los Toast
+-    const toastElList = document.querySelectorAll('.toast')
+-    const option = [];
+-    const toastList = [...toastElList].map(toastEl => new bootstrap.Toast(toastEl, option))
+-
+-    //muestra popup con mensaje de exito o error desde 
+-    function showInfoToast(type, message){
+-      var toastEl = document.getElementById('alert_toast');
+-      const header = toastEl.querySelector('.toast-header');
+-      const body = toastEl.querySelector('.toast-body');
+-
+-      toastEl.classList.remove('text-white', 'bg-success', 'bg-danger');
+-      header.classList.remove('text-white', 'bg-success', 'bg-danger');
+-
+-      if (type === 'success') {
+-        toastEl.classList.add('text-bg-success');
+-      } else if (type === 'error') {
+-        toastEl.classList.add('text-bg-danger');
+-      }
+-      body.innerHTML = message;
+-      const toast = bootstrap.Toast.getOrCreateInstance(toastEl);
+-      toast.show();
+-    }
+-
+-      //mensajes de error y exito en popup
++  <script type="text/javascript" src="<?= base_url('js/script.js?v=0.28'); ?>"></script>
++  <script type="module"src="<?= base_url('js/modules.js?v=0.19'); ?>"></script>
++  <script>
++    //mensajes de error y exito en popup
+     var success = '<?= session()->get('yeah') ?>';
+     var failure = '<?= session()->get('ohfuck') ?>';
+     if (success != '') {
+-      showInfoToast('success',success);
++        showInfoModal('success',success);
+     }
+     if (failure != '') {
+-      showInfoToast('error',failure);
++        showInfoModal('error',failure);
+     }
+   </script>
+ </html>
+\ No newline at end of file
+diff --git a/app/Views/web/layout/footer.php b/app/Views/web/layout/footer.php
+index 1348e14..ae2072a 100644
+--- a/app/Views/web/layout/footer.php
++++ b/app/Views/web/layout/footer.php
+@@ -1,14 +1,34 @@
+-<!-- Toast prueba mensajes exito y error  -->
+-<div class="position-fixed w-100" style="top:2rem;pointer-events: none; touch-action: none;z-index:9999;">
+-  <div id="alert_toast" class="toast border-0 fade" data-bs-delay="8000" role="alert" aria-live="assertive" aria-atomic="true">
+-    <div class="toast-header">
+-      <i class="fa-solid fa-bell me-2"></i>
+-      <strong class="me-auto">Â¡AtenciÃ³n!</strong>
+-      <small></small>
+-      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+-    </div>
+-    <div class="toast-body text-center">
+-      <!-- Mensaje de error o exito -->
++<!-- Modal de mensajes de alerta -->
++<div class="modal fade alert_modal" id="alert_modal" tabindex="-1" aria-labelledby="alert_modal_label" aria-hidden="true">
++  <div class="modal-dialog">
++    <div class="modal-content">
++      <div class="modal-header border-0">
++        <h5 class="modal-title" id="alert_modal_label">
++          <i class="fa-solid fa-triangle-exclamation"></i> AtenciÃ³n
++        </h5>
++        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close" name="button"></button>
++      </div>
++
++      <div class="modal-body px-3">
++        <!---->
++      </div>
++
++      <div class="modal-footer d-none border-0">
++        <a href="#" type="button" class="btn btn-primary modal-link btn_confirm" name="button">
++          Confirmar
++        </a>
++
++        <form action="#" class="modal-form d-none" method="POST">
++          <?= csrf_field() ?>
++          <button type="submit" class="btn btn-primary" name="button">
++            Confirmar
++          </button>
++        </form>
++        <button type="button" class="btn btn-secondary btn_confirm" name="button" data-bs-dismiss="modal">
++            Cancelar
++        </button>
++      </div>
++      
+     </div>
+   </div>
+ </div>

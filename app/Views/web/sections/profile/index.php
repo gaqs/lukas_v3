@@ -10,7 +10,18 @@
          <div class="col-md-12 p-0 mb-4">
             <div class="card w-100" style="width: 18rem;">
                <div class="card-body text-center">
-                  <?php if (!empty($surveys)) { ?>
+
+               <?php if( session()->get('role') == 'admin' ): ?>
+
+                  <h2 class="card-title">Hola! <?= session()->get('name').' '.session()->get('lastname') ?></h2>
+                     <p class="card-text">
+                        Bienvenido al <b>sistema de administración</b>. Desde aquí podrás gestionar usuarios, postulaciones y administradores.
+                     </p>
+                     <a href="<?= base_url('admin'); ?>" class="btn btn-primary card-link px-5">Ir al Sistema de administración</a>
+
+               <?php else: ?>
+
+                  <?php if (!empty($user_surveys)): ?>
                      <h3 class="card-title pt-4">Mis Postulaciones</h3>
                      <div class="card-text px-2">
                         <div class="table-responsive">
@@ -28,26 +39,26 @@
                               <tbody>
                                  <?php
                                  $i = 0;
-                                 
-                                 foreach ($surveys as $survey) {
-                                    echo '<tr scope="row" class="' . ($survey->results_id == 3 ? 'text-decoration-line-through' : null) . '">
-                                          <td>' . ($i + 1) . '</td>
-                                          <td>' . $survey->id . '</td>
-                                          <td>' . $survey->name . '</td>
-                                          <td>' . $survey->created_at . '</td>
-                                          <td><strong>' . $survey->status . '</strong></td>
-                                          <td>
-                                             <div class="btn-group" role="group" aria-label="Acción">
-                                                <a href="' . base_url('form/show?survey_id=' . $survey->surveys_id) . '" class="btn btn-primary" data-bs-tooltip="true" data-bs-placement="top" title="Editar"><i class="fa-solid fa-pen-to-square"></i></a>
-
-                                                <a href="' . base_url('export/export_user_survey?user_id=' . session()->get('id') . '&survey_id=' . $survey->surveys_id) . '" target="_blank" class="btn btn-success" data-bs-tooltip="true" data-bs-placement="top" title="Ver"><i class="fa-solid fa-eye"></i></a>
-
-                                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#delete_form_modal" data-bs-whatever="' . $survey->id . '" data-bs-tooltip="true" data-bs-placement="top" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button>
-                                             </div>
-                                          </td>
-                                       </tr>';
-                                 }
+                                 foreach ($user_surveys as $user_survey) {
+                                    $disabled = $user_survey->results_id == 3 || $user_survey->results_id == 2 ? 'disabled' : '';
                                  ?>
+                                 <tr scope="row" class="">
+                                    <td><?= ($i + 1) ?></td>
+                                    <td><?= $user_survey->id ?></td>
+                                    <td><?= $user_survey->name?></td>
+                                    <td><?= $user_survey->created_at ?></td>
+                                    <td><strong><?= $user_survey->status ?></strong></td>
+                                    <td class="d-flex flex-row justify-content-center">
+                                       <div class="btn-group me-2" role="group" aria-label="Acción">
+                                          <a href="<?= base_url('form/edit/'.$user_survey->id.'?survey_id='.$user_survey->surveys_id) ?>" class="btn btn-primary <?= $disabled; ?>" data-bs-tooltip="true" data-bs-placement="top" title="Editar"><i class="fa-solid fa-pen-to-square"></i></a>
+                                          <a href="<?= base_url('form/export?user_id=' . session()->get('id') . '&survey_id=' . $user_survey->surveys_id) ?>" target="_blank" class="btn btn-success" data-bs-tooltip="true" data-bs-placement="top" title="Ver"><i class="fa-solid fa-eye"></i></a>
+                                       </div>
+                                       
+                                       <a class="btn btn-danger <?= $disabled; ?>" data-bs-toggle="modal" data-bs-target="#alert_modal" data-bs-type="form" data-bs-message="¿Está seguro de querer eliminar esta postulación? no podra volver a postular a la misma nuevamente." data-bs-link="<?= base_url('form/delete/'.$user_survey->id) ?>" style="cursor: pointer;"><i class="fa-solid fa-trash-can"></i></a>
+
+                                    </td>
+                                 </tr>
+                                 <?php } ?>
                               </tbody>
                            </table>
                         </div>
@@ -58,7 +69,9 @@
                            </a>
                         </div>
                      </div>
-                  <?php } else { ?>
+
+                  <?php else: ?>
+
                      <h2 class="card-title">LUKAS PARA EMPRENDER 2026</h2>
                      <p class="card-text">
                         Para entrar al concurso, lea detenidamente las bases, luego, haga click en el botón <i>postular aquí</i><br>para seleccionar la categoría a la cual quiera postular.
@@ -69,7 +82,13 @@
                         </a>
                      </p>
                      <a href="<?= base_url(); ?>/#how" class="btn btn-primary card-link px-5">Postular aquí</a>
-                  <?php } ?>
+
+                  <?php 
+                     endif;
+                  endif;
+                  
+                  ?>
+
                </div>
             </div>
          </div>
@@ -168,29 +187,35 @@
                                  <div class="row justify-content-center">
                                     <?= csrf_field() ?>
                                     <div class="col-12 col-md-8">
-                                       <div class="mb-3">
-                                          <label for="input_old_password" class="form-label">Contraseña actual <span class="text-danger">*</span></label>
-                                          <span class="fas fa-unlock-alt icon-input"></span>
-                                          <input type="password" class="form-control" name="old_password" id="input_old_password" autocomplete="false" placeholder="*******">
+
+                                       <label for="input_old_password" class="form-label">Contraseña actual <span class="text-danger">*</span></label>
+                                       <div class="input-group mb-3">
+                                          <span class="input-group-text input_icon"><i class="fas fa-unlock-alt"></i></span>
+                                          <input type="password" class="form-control" name="old_password" id="input_old_password" autocomplete="false" placeholder="">
+                                          <button type="button" class="btn btn-light rounded-end border px-3 toggle_button">
+                                             <i id="toggle_icon" class="fa-solid fa-eye-slash"></i>
+                                          </button>
                                        </div>
-                                       <div class="mb-3">
-                                          <label for="input_new_password" class="form-label">Nueva contraseña <span class="text-danger">*</span></label>
-                                          <span class="fas fa-unlock-alt icon-input"></span>
-                                          <input type="password" class="form-control" name="new_password" id="input_new_password" autocomplete="false" placeholder="*******">
+
+                                       <label for="input_old_password" class="form-label">Nueva contraseña <span class="text-danger">*</span></label>
+                                       <div class="input-group mb-3">
+                                          <span class="input-group-text input_icon"><i class="fas fa-unlock-alt"></i></span>
+                                          <input type="password" class="form-control toggle_password" name="password" id="input_old_password" autocomplete="false" placeholder="">
+                                          <button type="button" class="btn btn-light rounded-end border px-3 toggle_button">
+                                             <i id="toggle_icon" class="fa-solid fa-eye-slash"></i>
+                                          </button>
                                        </div>
-                                       <div class="mb-3">
-                                          <label for="repeat_new_password" class="form-label">Confirmar nueva contraseña <span class="text-danger">*</span></label>
-                                          <span class="fas fa-unlock-alt icon-input"></span>
-                                          <input type="password" class="form-control" name="repeat_new_password" id="repeat_new_password" autocomplete="false" placeholder="********">
+
+                                       <label for="input_old_password" class="form-label">Repetir nueva contraseña<span class="text-danger">*</span></label>
+                                       <div class="input-group mb-3">
+                                          <span class="input-group-text input_icon"><i class="fas fa-unlock-alt"></i></span>
+                                          <input type="password" class="form-control" name="repeat_password" id="input_old_password" autocomplete="false" placeholder="">
                                        </div>
-                                       <div class="row">
-                                          <small>
-                                             <p class="text-end text-danger"><b>*</b>Obligatorio</p>
-                                          </small>
-                                       </div>
-                                       <button type="submit" id="update_password" name="submit_form" value="password" class="btn btn-primary mt-3 w-100">
+
+                                       <button type="submit" id="update_password" name="submit_form" value="password" class="btn btn-primary mt-3 w-100 submit_something">
                                           <i class="fas fa-edit"></i> Actualizar
                                        </button>
+
                                     </div>
                                  </div>
                               </form>

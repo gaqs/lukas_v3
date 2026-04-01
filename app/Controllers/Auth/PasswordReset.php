@@ -119,6 +119,6 @@ class PasswordReset extends BaseController
         $emailVerification->expires_at = Time::now()->toDateTimeString(); //expirar el token inmediatamente
         $this->userEmailVerificationModel->save($emailVerification);
 
-        return redirect()->to(base_url('auth/login'))->with('success', 'Contraseña actualizada exitosamente. Por favor inicie sesión con su nueva contraseña.');
+        return redirect()->to(base_url('auth/login'))->with('yeah', 'Contraseña actualizada exitosamente. Por favor inicie sesión con su nueva contraseña.');
     }
 }
